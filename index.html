@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="3.0">
+<meta name="version" content="4.0">
 <meta name="description" content="심방과 심실을 눌러 판막이 열리고 닫히는 한 박자를 만들고, 적혈구를 끌어 허파순환과 온몸순환을 한 바퀴 돌아 보는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 심장과 혈액의 순환">
 <meta property="og:description" content="내 손으로 심장을 한 박자 뛰게 하고, 적혈구와 함께 두 고리를 돌아요.">
@@ -753,6 +753,25 @@ body.one .only-box h3,[data-mode="mid"] .only-box h3{display:none}
 .tight .only-box h3{display:none}.tight .only-box .fine{min-height:0}
 #hLoopNote{min-height:18px;font-size:12.5px;line-height:1.45;margin-top:4px;letter-spacing:-.01em}
 html,body{overscroll-behavior-x:none}
+/* ── v4.0 몸속 모형(02) ── */
+.b3-zoom,.b3-home{position:absolute;z-index:3;margin:0}
+.b3-zoom{transform:translateY(-100%);min-height:44px;padding:0 12px;font-size:13px;white-space:nowrap;background:color-mix(in oklab,var(--surface-1) 90%,transparent)}
+.b3-zoom[aria-pressed="true"]{font-weight:800}.b3-zoom:active{transform:translateY(-100%) scale(.98)}   /* 눌림 효과가 자리 잡는 값을 덮지 않게 */
+.b3-home{transform:translate(-100%,-100%);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line-2);border-radius:var(--r-2);background:color-mix(in oklab,var(--surface-1) 88%,transparent);color:var(--text-1);cursor:pointer}
+.b3-home svg.ic{width:18px;height:18px}.b3-home:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.b3-home:hover{background:var(--surface-2)}}
+.b3-zoom[hidden],.b3-home[hidden]{display:none}
+.b3-zoom .s{display:none}@media (max-width:430px){.b3-zoom .l{display:none}.b3-zoom .s{display:inline}}   /* 좁은 휴대폰: 단추가 발을 덮지 않게 짧은 글 */
+/* 눌러 본 자리의 설명 — 장면 안에 띄운다(좁은 화면에서는 아래 문장 칸이 화면 밖에 있다) */
+.b3-spot{position:absolute;z-index:2;margin:0;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line-2);border-radius:var(--r-2);background:color-mix(in oklab,var(--surface-1) 94%,transparent);color:var(--text-1);font:600 13px/1.45 var(--font-ui);word-break:keep-all;pointer-events:none}.b3-spot[hidden]{display:none}
+[data-mode="mid"] .b3-tip .l{display:none}[data-mode="mid"] .b3-tip .s{display:inline}   /* 가운데 배치: 긴 안내가 저장 단추에 닿는다 */
+body.one .b3-tip .l{display:none}body.one .b3-tip .s{display:inline}
+.b3-hl{fill:none;stroke:var(--accent);stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.b3-ld{fill:none;stroke:var(--text-2);stroke-width:1.2px;vector-effect:non-scaling-stroke;pointer-events:none}.b3-dot{fill:var(--text-1);stroke:var(--surface-1);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+.pills.b3 .pill .pl-r{stroke-dasharray:none;stroke:var(--line-2);fill-opacity:.96}.pills.b3 .pill.org .pl-r{fill:var(--surface-2)}.pills.b3 .pill.org .pl-t{font-weight:800}
+.pills.b3 .pill.now .pl-r{stroke:var(--accent);stroke-width:2.4}.pills.b3{pointer-events:none}
+.b3-note{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.b3-note[hidden]{display:none}
+#labLoop[data-scene="body"] .card:not(.used){opacity:.45;cursor:default}
 
 </style>
 </head>
@@ -809,12 +828,16 @@ html,body{overscroll-behavior-x:none}
       <div class="stage-wrap"><div class="stage" id="stLoop"></div>
         <div class="lens" id="lnLC"></div><div class="lens" id="lnBC"></div>
         <div class="trail" id="trail"></div>
+        <p class="v3-tip b3-tip" id="lTip" data-noexport hidden></p><p class="b3-spot" id="lSpot" data-noexport aria-hidden="true" hidden></p>
+        <button class="btn tg b3-zoom" id="lZoom" aria-label="가슴 크게 보기" aria-pressed="false" data-noexport hidden><span class="l">가슴 크게 보기</span><span class="s">가슴 크게</span></button><button class="b3-home" id="lHome" data-noexport hidden></button>
         <div class="only-box" id="lOnlyBox"><h3 id="lOnlyT">한 순환만 보기</h3><div class="seg lp3" id="lOnly" role="group" aria-labelledby="lOnlyT"><button data-only="" aria-pressed="true">두 순환</button><button data-only="P" aria-pressed="false">허파순환</button><button data-only="S" aria-pressed="false">온몸순환</button></div><p class="fine" id="lOnlyNote" aria-live="polite"></p></div>
         <button class="save-btn" aria-label="실험 결과를 PNG 이미지로 저장 (C)" title="실험 결과를 PNG 이미지로 저장 (C)"></button></div>
     </section>
     <section class="panel" id="loopPanel" aria-label="이름 카드와 한 바퀴">
+      <div class="seg mdl" id="lView" role="group" aria-label="보기 고르기" hidden><button data-lview="map" aria-pressed="true">두 고리 그림</button><button data-lview="body" aria-pressed="false">몸속 모형</button></div>
       <div class="stepsw" id="lSteps" role="group" aria-label="활동 단계"><button data-stage="name">① 이름</button><button data-stage="ride">② 한 바퀴</button><button data-stage="script">③ 발표</button></div>
       <div class="tray" id="tray" role="group" aria-label="이름 카드"></div>
+      <p class="fine b3-note" id="lBodyNote" hidden><span></span> <button class="linkbtn" id="lBack">두 고리 그림으로</button></p>
       <div class="ride" id="rideBox"><label class="fine" for="lStart">출발</label><select id="lStart"></select><button class="btn primary" id="lNext"></button><button class="btn" id="lAgain"></button></div>
       <p class="say" id="lSay" aria-live="polite"></p>
       <div class="lrow" id="nameRow"><button class="btn" id="lUndo"></button><span class="fine num" id="lCount"></span></div>
@@ -2352,6 +2375,21 @@ const Scenes = (() => {
     for (let i = 3; i < 22; i += 3) { const a = T.at(T.L * i / 24), w = Math.sin(Math.PI * i / 24) * 14; P(g, `M${N1(a.x + a.ty * w)} ${N1(a.y - a.tx * w)}L${N1(a.x - a.ty * w + 4)} ${N1(a.y + a.tx * w)}`, 'cap'); }
     return T;
   }
+  /* 포인터 → 지금 자리 앞쪽(길 u 안)에서 가장 가까운 자리. 뒤쪽이 더 가까우면 behind. pos(id, f) → {x, y}, loc(x, y) → pos와 같은 단위의 자리(두 고리 그림 · 몸속 모형이 함께 쓴다) */
+  function projector(pos, loc) {
+    return (tour, t, x, y) => {
+      const [X, Y] = loc(x, y), d = v => { const i = Math.min(9, Math.floor(v + 1e-9)), q = pos(tour[i], v - i); return Math.hypot(q.x - X, q.y - Y); };
+      let best = t, bd = d(t), run = 0, p0 = pos(tour[Math.min(9, Math.floor(t))], t - Math.min(9, Math.floor(t)));
+      const lim = Math.min(10, Math.floor(t + 1e-9) + 2);   // 지금 칸과 바로 다음 칸 안에서만
+      for (let v = t + 0.01; v <= lim + 1e-9 && run < 74; v += 0.01) { const i = Math.min(9, Math.floor(v + 1e-9)), q = pos(tour[i], v - i); run += Math.hypot(q.x - p0.x, q.y - p0.y); p0 = q; const e = Math.hypot(q.x - X, q.y - Y); if (e < bd - 0.01) { bd = e; best = v; } }
+      if (t > 9.6 && best > 9.93) best = 10;
+      /* 이미 지나온 쪽이 더 가까우면 뒤로 끈 것 — 앞으로 튀지 않는다(출발 칸에서는 앞 칸까지 이어서 본다) */
+      const back = v => { const w = v < 0 ? v + 10 : v, i = Math.min(9, Math.floor(w + 1e-9)), q = pos(tour[i], w - i); return Math.hypot(q.x - X, q.y - Y); };
+      if (best > t) for (let v = t - 0.03; v > t - 1.1; v -= 0.03) if (back(v) < bd - 0.5) return { t, behind: true };
+      let behind = false; if (best - t < 0.02) for (let v = t - 0.05; v > Math.max(0, t - 0.8); v -= 0.05) if (d(v) < bd - 10) { behind = true; break; }
+      return { t: best, behind };
+    };
+  }
   function loop(parent, px, o = {}) {
     const g = G(parent, 'lp'), svg = parent.ownerSVGElement || parent, st = stripes(svg, 6, 1.7), un = o.unit || 1; g.setAttribute('transform', `translate(${o.x || 0} ${o.y || 0}) scale(${un})`);
     const at = (x, y) => [(o.x || 0) + x * un, (o.y || 0) + y * un], parts = {};
@@ -2404,19 +2442,7 @@ const Scenes = (() => {
       hl(id) { const v = id && H.box && 'RL'.includes(id[0]) && id !== 'LC'; H.hl(v ? id : null); attr(hl, 'd', id && !v ? NT[id].d : 'M0 0'); },
       /* id 칸을 f만큼 지난 자리. n = 산소 ■ 수(1~3) */
       rbc(id, f, n, k = 1) { if (id == null) { show(gr, false); return null; } show(gr, true); const q = pos(id, f), [x, y] = at(q.x, q.y); const back = id === 'AO' && q.x < 290 && q.y > 268 && q.y < 402 && q.x > 250; attr(gr, 'opacity', back ? 0.55 : 1); attr(gr, 'transform', `translate(${N1(x)} ${N1(y)}) scale(${N1(k * un)})`); sq.forEach((c, i) => show(c, n === 1 ? i === 1 : i < n)); return { x, y, back }; },
-      /* 포인터 → 지금 자리 앞쪽(길 u 안)에서 가장 가까운 자리. 뒤쪽이 더 가까우면 behind */
-      project(tour, t, x, y) {
-        const X = (x - (o.x || 0)) / un, Y = (y - (o.y || 0)) / un, d = v => { const i = Math.min(9, Math.floor(v + 1e-9)), q = pos(tour[i], v - i); return Math.hypot(q.x - X, q.y - Y); };
-        let best = t, bd = d(t), run = 0, p0 = pos(tour[Math.min(9, Math.floor(t))], t - Math.min(9, Math.floor(t)));
-        const lim = Math.min(10, Math.floor(t + 1e-9) + 2);   // 지금 칸과 바로 다음 칸 안에서만
-        for (let v = t + 0.01; v <= lim + 1e-9 && run < 74; v += 0.01) { const i = Math.min(9, Math.floor(v + 1e-9)), q = pos(tour[i], v - i); run += Math.hypot(q.x - p0.x, q.y - p0.y); p0 = q; const e = Math.hypot(q.x - X, q.y - Y); if (e < bd - 0.01) { bd = e; best = v; } }
-        if (t > 9.6 && best > 9.93) best = 10;
-        /* 이미 지나온 쪽이 더 가까우면 뒤로 끈 것 — 앞으로 튀지 않는다(출발 칸에서는 앞 칸까지 이어서 본다) */
-        const back = v => { const w = v < 0 ? v + 10 : v, i = Math.min(9, Math.floor(w + 1e-9)), q = pos(tour[i], w - i); return Math.hypot(q.x - X, q.y - Y); };
-        if (best > t) for (let v = t - 0.03; v > t - 1.1; v -= 0.03) if (back(v) < bd - 0.5) return { t, behind: true };
-        let behind = false; if (best - t < 0.02) for (let v = t - 0.05; v > Math.max(0, t - 0.8); v -= 0.05) if (d(v) < bd - 10) { behind = true; break; }
-        return { t: best, behind };
-      },
+      project: projector(pos, (x, y) => [(x - (o.x || 0)) / un, (y - (o.y || 0)) / un]),
     };
   }
 
@@ -2495,7 +2521,7 @@ const Scenes = (() => {
     };
   }
   const svg = (host, w, h, name) => E('svg', { viewBox: `0 0 ${w} ${h}`, class: 'scn', role: 'img', 'aria-label': name, preserveAspectRatio: 'xMidYMid meet' }, host);
-  return { HD: { NAMES, WALLS, FLOW, TR, MOVES, mid }, E, G, P, show, attr, img, pxSet, label, track, svg, heart, REST, bodyMap, sideBand, legend, loop, SLOT, lens, MARK, pulse, head, putHead };
+  return { HD: { NAMES, WALLS, FLOW, TR, MOVES, mid }, E, G, P, show, attr, img, pxSet, label, track, svg, heart, REST, bodyMap, sideBand, legend, loop, projector, SLOT, lens, MARK, pulse, head, putHead };
 })();
 
 /* 심장 3D 모형 — 모양 만들기(그리기 없음, 화면·GL을 모른다). 설계: _작업/설계서_v2.0_3D.md
@@ -2820,6 +2846,7 @@ void main(){
   let yaw = 0, pitch = 0, tw = null, swayed = false, pal = null, vis = true, quality = 1, slow = 0, shot = false;
   const view = { qa: 0, va: 0, qv: 0, vv: 0, valve: {}, alpha: { rest: 1, A: 0, V: 0 }, pm: { rest: 0, A: 0, V: 0 }, pace: 0 };
 
+  const shown = () => !cv || !cv.parentNode || cv.parentNode._vis !== false;   /* 캔버스가 놓인 장면이 화면에 보이는가 — 장면마다 따로 기억한다(v4.0: 02 몸속 모형과 캔버스를 주고받는다) */
   function mesh(m) {
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     [['pos', 3], ['nor', 3], ['col', 3], ['aux', 1], ['dA', 3], ['dV', 3], ['nA', 3], ['nV', 3]].forEach(([k, n], loc) => {
@@ -2909,7 +2936,7 @@ void main(){
       if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } return true;
     }
     function render(d, v, force) {
-      if (state < 1 || (!vis && !force) || !fit()) return; const c = colors(host), plain = v.color === false, vw = st.vw, vh = st.vh;
+      if (state < 1 || cv.parentNode !== host || (!shown() && !force) || !fit()) return; const c = colors(host), plain = v.color === false, vw = st.vw, vh = st.vh;
       const a = 2 * D * (S / 10) / vw, b = 2 * (o.x + S / 2) / vw - 1, cc = 2 * D * (S / 10) / vh, e = 1 - 2 * (o.y + S / 2) / vh, n = D - 7, f = D + 9, A = -(f + n) / (f - n), B = -2 * f * n / (f - n);
       const Vw = [R[0], R[1], R[2], T[0], R[3], R[4], R[5], T[1], R[6], R[7], R[8], T[2] - D];   // 보는 변환(3×4, 행 우선)
       for (let j = 0; j < 4; j++) { vp[j * 4] = a * Vw[j] - b * Vw[8 + j]; vp[j * 4 + 1] = cc * Vw[4 + j] - e * Vw[8 + j]; vp[j * 4 + 2] = A * Vw[8 + j] + (j === 3 ? B : 0); vp[j * 4 + 3] = -Vw[8 + j]; }
@@ -2943,7 +2970,7 @@ void main(){
     let last = null, lastV = {}, seen = 0;
     function set(d, v = {}, dt = 0, pace = 0) {
       last = d; lastV = v;
-      if (dt > 0 && vis) { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && quality > 0.5) { quality = Math.max(0.5, quality * 0.75); slow = 0; } }   // 느린 기기: 그리는 점 수를 줄인다
+      if (dt > 0 && shown()) { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && quality > 0.5) { quality = Math.max(0.5, quality * 0.75); slow = 0; } }   // 느린 기기: 그리는 점 수를 줄인다
       const t0 = (1 - d.venFill) - 1 / 3, tv = t0 < 0 ? t0 * 0.6 : t0, ta = d.A ? (d.atrFill === 0 ? 1 : 0.25) : 1 - d.atrFill, mode = d.V ? 'V' : d.A && d.atrFill === 0 ? 'A' : 'rest',
         wA = pace ? Math.min(70, 32 / pace) : 18, wV = pace ? Math.min(70, 23 / pace) : 18, wR = pace ? Math.min(40, 12 / pace) : 9, wL = pace ? Math.min(70, 30 / pace) : 20;   // 조이는 빠르기 · 풀리는 빠르기(저절로 뛸 때는 박자 길이에 맞춘다)
       view.pace = pace;
@@ -2967,7 +2994,8 @@ void main(){
       short(v) { if (v === short) return; short = v; }, hl() { },
       turn(dy, dp) { tw = null; swayed = true; yaw = clamp(yaw + dy, -YAW, YAW); pitch = clamp(pitch + dp, -PIT, PIT); if (o.onUser) o.onUser(); },
       home() { swayed = true; if (SS.REDUCED) { tw = null; yaw = pitch = 0; } else tw = { q: [[0, 0, 0.45]], t: 0, from: [yaw, pitch] }; },
-      png() { shot = true; if (last) { cam(); render(last, lastV, true); } shot = false; return cv.toDataURL('image/png'); },   // 저장용은 2배로 또렷하게(다음 프레임에 제 크기로 돌아온다)
+      take() { if (state > 0 && cv.parentNode !== host) host.insertBefore(cv, host.firstChild); cur = H; },   /* 02 몸속 모형이 가져간 캔버스를 되가져온다 */
+      png() { H.take(); shot = true; if (last) { cam(); render(last, lastV, true); } shot = false; return cv.toDataURL('image/png'); },   // 저장용은 2배로 또렷하게(다음 프레임에 제 크기로 돌아온다)
       get view() { return { yaw, pitch, qa: view.qa, qv: view.qv, valve: Object.assign({}, view.valve), mode: Object.keys(view.alpha).find(k => view.alpha[k] > 0.5) || '' }; },
     };
     cur = H; return H;
@@ -2975,7 +3003,7 @@ void main(){
   /* 방 밖을 끌면 돈다(방 단추는 누르기 전용). 한 줄 배치에서는 세로 끌기를 화면 넘기기에 내준다(CSS touch-action) */
   function bindTurn(host) {
     if (host._h3) return; host._h3 = true; let p = null;
-    if (window.IntersectionObserver) new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; }).observe(host);   // 장면이 화면 밖이면 그리지 않는다
+    if (window.IntersectionObserver) new IntersectionObserver(es => { host._vis = es[es.length - 1].isIntersecting; }).observe(host);   // 장면이 화면 밖이면 그리지 않는다
     const stop = () => { if (!p) return; try { host.releasePointerCapture(p.id); } catch (x) { } p = null; host.classList.remove('turning'); };
     host.addEventListener('pointerdown', e => {
       if ((p && p.on) || !cur || state < 1 || (e.pointerType === 'mouse' && e.button !== 0) || (e.target.closest && e.target.closest('.hit,button'))) return;
@@ -2999,7 +3027,7 @@ void main(){
     host.addEventListener('touchmove', e => { if (p && p.on && e.cancelable) e.preventDefault(); }, { passive: false });   // SVG 위에서는 touch-action이 안 먹는 브라우저가 있다
   }
   /* 입체 심장이 함께 쓰는 것: 컨텍스트 · 캔버스 · 색 읽기 · 끌기 · 지금 붙은 모형 */
-  const core = () => state > 0 ? { gl, cv, colors, bindTurn, mesh, use(H) { cur = H; }, pal0() { pal = null; }, get vis() { return vis; } } : null;
+  const core = () => state > 0 ? { gl, cv, colors, bindTurn, mesh, use(H) { cur = H; }, free(H) { if (cur === H) cur = null; }, pal0() { pal = null; }, get vis() { return shown(); } } : null;
   return { ready, mount, core, get ok() { return state > 0; }, onLost(f) { lost = f; }, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
 })();
 
@@ -3127,7 +3155,7 @@ void main(){
       if (cv.width !== Wd || cv.height !== Hh) { cv.width = Wd; cv.height = Hh; } return true;
     }
     function render(d, v, force) {
-      if (!Heart3D.ok || (!C.vis && !force) || !fit()) return; const c = C.colors(host), plain = v.color === false, vw = st.vw, vh = st.vh, cut = cutting();
+      if (!Heart3D.ok || cv.parentNode !== host || (!C.vis && !force) || !fit()) return; const c = C.colors(host), plain = v.color === false, vw = st.vw, vh = st.vh, cut = cutting();
       const a = 2 * D * (S / 10) / vw, b = 2 * (o.x + S / 2) / vw - 1, cc = 2 * D * (S / 10) / vh, e = 1 - 2 * (o.y + S / 2) / vh, n = D - 7, f = D + 9, A = -(f + n) / (f - n), B = -2 * f * n / (f - n);
       const Vw = [R[0], R[1], R[2], T[0], R[3], R[4], R[5], T[1], R[6], R[7], R[8], T[2] - D];
       for (let j = 0; j < 4; j++) { vp[j * 4] = a * Vw[j] - b * Vw[8 + j]; vp[j * 4 + 1] = cc * Vw[4 + j] - e * Vw[8 + j]; vp[j * 4 + 2] = A * Vw[8 + j] + (j === 3 ? B : 0); vp[j * 4 + 3] = -Vw[8 + j]; }
@@ -3211,10 +3239,468 @@ void main(){
       loop(k) { loop = k === 'P' || k === 'S' ? k : ''; },
       /* 어느 쪽에서 보는가(이름표가 뒤집히는 기준과 같다) · 속(방 · 판막 · 혈액)이 보이는가: 앞에서 보고, 판막이 드러날 만큼 잘랐을 때 */
       get face() { const c = Math.cos(yaw); return c > 0.42 ? 'front' : c < -0.42 ? 'back' : 'side'; }, inner() { return zt < 0.46 && Math.cos(yaw) > 0.42; },
-      png() { shot = true; if (last) { cam(); render(last, lastV, true); } shot = false; return cv.toDataURL('image/png'); },
+      take() { if (Heart3D.ok && cv.parentNode !== host) host.insertBefore(cv, host.firstChild); C.use(H); },   /* 02 몸속 모형이 가져간 캔버스를 되가져온다 */
+      png() { H.take(); shot = true; if (last) { cam(); render(last, lastV, true); } shot = false; return cv.toDataURL('image/png'); },
       get view() { return { whole: true, yaw, pitch, qa: view.qa, qv: view.qv, valve: Object.assign({}, view.valve), mode: Object.keys(view.alpha).find(k => view.alpha[k] > 0.5) || '', cut: cutting() ? zc : null, zTop, loop, clip: !!clipExt }; },
     };
     C.use(H); return H;
+  }
+  return { ready, mount, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
+})();
+
+/* 몸속 모형(v4.0) — 속이 비치는 몸 안의 심장 · 허파 · 혈관을 그린다(WebGL2). 설계: _작업/설계서_v4.0_몸속모형.md
+   컨텍스트 · 캔버스 · 끌기는 Heart3D(heart3d.js)와 함께 쓴다. Scenes.loop와 같은 모양의 물건을 돌려준다(only · flow · name · now · hl · rbc · project …).
+   모형은 모두 여기서 만든다: 몸 · 허파 · 심장은 거리 함수를 격자에서 떠낸 그물(이음매 없는 한 덩어리), 혈관은 3D 곡선을 따라 만든 대롱.
+   단위: 키 = 10(발바닥 y 0 … 정수리 y 10), x = 화면 오른쪽(= 몸의 왼쪽), z = 앞. 값(BodyFlow · LoopModel)은 바꾸지 않고 그리기만 한다. */
+const Body3D = (() => {
+  const { E, G, show, attr, img } = Scenes;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, N1 = v => Math.round(v * 100) / 100;
+  const ss = t => t * t * (3 - 2 * t), sstep = (a, b, x) => ss(clamp((x - a) / (b - a), 0, 1));
+  const ORDER = BodyFlow.CONFIG.ORDER, NI = {}; ORDER.forEach((k, i) => { NI[k] = i; });
+  const D = 60, SPU = 51.2, PIT = 0.5, HC = [0.14, 6.75, 0.1];   /* 카메라 거리 · 1단위의 크기(장면 단위) · 위아래로 돌릴 수 있는 끝 · 심장 한가운데 */
+  const CAM = [{ p: [0, 5.0, 0], k: 1 }, { p: [0.03, 6.98, 0], k: 2.3 }];   /* 온몸 · 가슴 크게 */
+
+  /* ═══ 거리 함수 ═══ */
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const smax = (a, b, k) => -smin(-a, -b, k);
+  const capD = (x, y, z, a, b, ra, rb) => {
+    const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2];
+    const t = clamp((px * ax + py * ay + pz * az) / (ax * ax + ay * ay + az * az), 0, 1);
+    return Math.hypot(px - ax * t, py - ay * t, pz - az * t) - (ra + (rb - ra) * t);
+  };
+  const ellD = (x, y, z, c, r) => {
+    const qx = (x - c[0]) / r[0], qy = (y - c[1]) / r[1], qz = (z - c[2]) / r[2], k0 = Math.hypot(qx, qy, qz), k1 = Math.hypot(qx / r[0], qy / r[1], qz / r[2]);
+    return k1 > 1e-9 ? k0 * (k0 - 1) / k1 : -Math.min(r[0], r[1], r[2]);
+  };
+  /* 몸: 얼굴 · 손가락 없는 빚은 인형. 좌우가 같아 |x|로 잰다 */
+  const bodyD = (x, y, z) => {
+    const ax = Math.abs(x);
+    let d = ellD(x, y, z, [0, 7.05, 0], [1.28, 1.12, 0.74]);
+    d = smin(d, capD(ax, y, z, [0, 7.78, -0.02], [1.18, 7.78, -0.02], 0.4, 0.4), 0.25);
+    d = smin(d, ellD(x, y, z, [0, 5.75, 0.02], [1.02, 1.05, 0.64]), 0.3);
+    d = smin(d, ellD(x, y, z, [0, 4.85, 0], [1.12, 0.72, 0.68]), 0.3);
+    if (y > 7.3) { d = smin(d, capD(x, y, z, [0, 8.15, -0.02], [0, 8.7, 0], 0.27, 0.25), 0.2); d = smin(d, ellD(x, y, z, [0, 9.22, 0.04], [0.6, 0.74, 0.66]), 0.16); }
+    if (ax > 0.8 && y > 3.3) {
+      d = smin(d, capD(ax, y, z, [1.46, 7.68, 0], [1.74, 6.05, 0], 0.31, 0.25), 0.2);
+      d = smin(d, capD(ax, y, z, [1.74, 6.05, 0], [1.86, 4.6, 0.12], 0.24, 0.18), 0.12);
+      d = smin(d, ellD(ax, y, z, [1.9, 4.14, 0.16], [0.16, 0.4, 0.12]), 0.12);
+    }
+    if (y < 5.6) {
+      d = smin(d, capD(ax, y, z, [0.56, 4.55, 0], [0.62, 2.6, 0.03], 0.47, 0.33), 0.25);
+      d = smin(d, capD(ax, y, z, [0.62, 2.6, 0.03], [0.66, 0.55, -0.02], 0.31, 0.19), 0.12);
+      d = smin(d, ellD(ax, y, z, [0.68, 0.17, 0.26], [0.22, 0.17, 0.48]), 0.1);
+    }
+    return d;
+  };
+  const heartD = (x, y, z) => {
+    let d = capD(x, y, z, [0.12, 6.86, 0.1], [0.4, 6.2, 0.15], 0.43, 0.14);
+    d = smin(d, ellD(x, y, z, [-0.2, 7.04, 0.06], [0.27, 0.25, 0.27]), 0.15);
+    return smin(d, ellD(x, y, z, [0.36, 7.07, -0.07], [0.27, 0.23, 0.27]), 0.15);
+  };
+  const lungD = (x, y, z) => {
+    const r = ellD(x, y, z, [-0.76, 7.08, -0.02], [0.43, 0.97, 0.5]), l = smax(ellD(x, y, z, [0.84, 7.1, -0.04], [0.42, 0.94, 0.48]), 0.07 - heartD(x, y, z), 0.14);   /* 왼쪽 허파는 심장 자리가 파였다 — 둥글게 파야 가장자리가 톱니처럼 뜨지 않는다 */
+    return Math.min(r, l);
+  };
+  /* 방 속 혈액: [칸, 산소, 거리 함수] */
+  const ROOMS = [
+    ['RA', 0, (x, y, z) => ellD(x, y, z, [-0.2, 7.04, 0.06], [0.17, 0.16, 0.17])],
+    ['RV', 0, (x, y, z) => capD(x, y, z, [-0.1, 6.8, 0.18], [0.16, 6.42, 0.22], 0.165, 0.075)],
+    ['LA', 1, (x, y, z) => ellD(x, y, z, [0.36, 7.07, -0.07], [0.17, 0.14, 0.17])],
+    ['LV', 1, (x, y, z) => capD(x, y, z, [0.32, 6.8, 0.04], [0.42, 6.34, 0.11], 0.155, 0.08)],
+  ];
+
+  /* ═══ 그물 뜨기(surface nets): 거리 함수 f가 0인 면을 격자 h로 ═══ */
+  function nets(f, b0, b1, h) {
+    const nx = Math.ceil((b1[0] - b0[0]) / h) + 1, ny = Math.ceil((b1[1] - b0[1]) / h) + 1, nz = Math.ceil((b1[2] - b0[2]) / h) + 1, V = new Float32Array(nx * ny * nz);
+    let o = 0; for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[o++] = f(b0[0] + i * h, b0[1] + j * h, b0[2] + k * h);
+    const cx = nx - 1, cy = ny - 1, cz = nz - 1, id = new Int32Array(cx * cy * cz).fill(-1), pos = [], idx = [], c8 = new Float32Array(8);
+    const EDG = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
+      let m = 0; for (let c = 0; c < 8; c++) { const v = V[i + (c & 1) + nx * (j + ((c >> 1) & 1) + ny * (k + (c >> 2)))]; c8[c] = v; if (v < 0) m |= 1 << c; }
+      if (m === 0 || m === 255) continue;
+      let sx = 0, sy = 0, sz = 0, n = 0;
+      for (let e = 0; e < 12; e++) {
+        const a = EDG[e][0], b = EDG[e][1]; if ((c8[a] < 0) === (c8[b] < 0)) continue;
+        const t = c8[a] / (c8[a] - c8[b]); sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; sz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++;
+      }
+      id[i + cx * (j + cy * k)] = pos.length / 3; pos.push(b0[0] + (i + sx / n) * h, b0[1] + (j + sy / n) * h, b0[2] + (k + sz / n) * h);
+    }
+    const cell = (i, j, k) => id[i + cx * (j + cy * k)], quad = (a, b, c, d) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; idx.push(a, b, c, a, c, d); };
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const p = i + nx * (j + ny * k), s = V[p] < 0;
+      if (i < cx && j > 0 && k > 0 && j < ny - 1 && k < nz - 1 && s !== (V[p + 1] < 0)) quad(cell(i, j - 1, k - 1), cell(i, j, k - 1), cell(i, j, k), cell(i, j - 1, k));
+      if (j < cy && i > 0 && k > 0 && i < nx - 1 && k < nz - 1 && s !== (V[p + nx] < 0)) quad(cell(i - 1, j, k - 1), cell(i, j, k - 1), cell(i, j, k), cell(i - 1, j, k));
+      if (k < cz && i > 0 && j > 0 && i < nx - 1 && j < ny - 1 && s !== (V[p + nx * ny] < 0)) quad(cell(i - 1, j - 1, k), cell(i, j - 1, k), cell(i, j, k), cell(i - 1, j, k));
+    }
+    const nor = new Float32Array(pos.length), e = h * 0.5;
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i], y = pos[i + 1], z = pos[i + 2], gx = f(x + e, y, z) - f(x - e, y, z), gy = f(x, y + e, z) - f(x, y - e, z), gz = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(gx, gy, gz) || 1;
+      nor[i] = gx / l; nor[i + 1] = gy / l; nor[i + 2] = gz / l;
+    }
+    return { pos: new Float32Array(pos), nor, idx: new Uint32Array(idx) };
+  }
+
+  /* ═══ 곡선 · 길 · 대롱 ═══ */
+  const cat = (p, per = 10) => {
+    const o = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
+      for (let k = 0; k < per; k++) { const t = k / per, t2 = t * t, t3 = t2 * t; o.push([0, 1, 2].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); }
+    }
+    o.push(p[p.length - 1].slice()); return o;
+  };
+  function trk(line) {
+    const L = [0]; for (let i = 1; i < line.length; i++) L.push(L[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1], line[i][2] - line[i - 1][2]));
+    const len = L[L.length - 1];
+    return {
+      line, len,
+      at(s) {
+        s = clamp(s, 0, len); let i = 1; while (i < L.length - 1 && L[i] < s) i++;
+        const a = line[i - 1], b = line[i], d = L[i] - L[i - 1] || 1, t = (s - L[i - 1]) / d;
+        return { p: [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], t: [(b[0] - a[0]) / d, (b[1] - a[1]) / d, (b[2] - a[2]) / d] };
+      },
+    };
+  }
+  const bag = () => ({ pos: [], nor: [], col: [], aux: [], idx: [] });
+  const pack = m => ({ pos: new Float32Array(m.pos), nor: new Float32Array(m.nor), col: new Float32Array(m.col), aux: new Float32Array(m.aux), idx: new Uint32Array(m.idx) });
+  /* 대롱: 굵기 r0 → r1, 산소 o0 → o1(가운데에서 바뀐다), 끝은 둥글게 막는다 */
+  function tube(m, line, r0, r1, node, o0, o1, sides = 8) {
+    const n = line.length, base = m.pos.length / 3;
+    const tan = i => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
+    let T = tan(0), N = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    for (let i = 0; i < n; i++) {
+      T = tan(i); const dt = N[0] * T[0] + N[1] * T[1] + N[2] * T[2]; N = [N[0] - T[0] * dt, N[1] - T[1] * dt, N[2] - T[2] * dt]; const nl = Math.hypot(N[0], N[1], N[2]) || 1; N = [N[0] / nl, N[1] / nl, N[2] / nl];
+      const B = [T[1] * N[2] - T[2] * N[1], T[2] * N[0] - T[0] * N[2], T[0] * N[1] - T[1] * N[0]], f = i / (n - 1), r = lerp(r0, r1, f), ox = o0 === o1 ? o0 : lerp(o0, o1, sstep(0.36, 0.64, f));
+      for (let k = 0; k < sides; k++) {
+        const a = k / sides * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), d = [N[0] * c + B[0] * s, N[1] * c + B[1] * s, N[2] * c + B[2] * s];
+        m.pos.push(line[i][0] + d[0] * r, line[i][1] + d[1] * r, line[i][2] + d[2] * r); m.nor.push(d[0], d[1], d[2]); m.col.push(ox, 0, 0); m.aux.push(node);
+      }
+      if (i) for (let k = 0; k < sides; k++) { const a = base + (i - 1) * sides + k, b = base + (i - 1) * sides + (k + 1) % sides, c = base + i * sides + (k + 1) % sides, d = base + i * sides + k; m.idx.push(a, b, c, a, c, d); }
+    }
+    [0, n - 1].forEach(i => {
+      const c = m.pos.length / 3, sg = i ? 1 : -1, r = i ? r1 : r0, ox = i ? o1 : o0; T = tan(i);
+      m.pos.push(line[i][0] + T[0] * sg * r * 0.7, line[i][1] + T[1] * sg * r * 0.7, line[i][2] + T[2] * sg * r * 0.7); m.nor.push(T[0] * sg, T[1] * sg, T[2] * sg); m.col.push(ox, 0, 0); m.aux.push(node);
+      for (let k = 0; k < sides; k++) m.idx.push(c, base + i * sides + k, base + i * sides + (k + 1) % sides);
+    });
+  }
+
+  /* ═══ 혈관 지도 ═══ */
+  let geo = null;
+  function build() {
+    const t0 = performance.now(), ves = bag(), flows = [], picks = [], NT = {};
+    const BF = [0.06, 4.85, -0.28], CV = [-0.12, 4.9, -0.22], TP = [0.05, 7.44, 0.22], SV = [-0.27, 7.92, 0.02];
+    /* 대롱 하나: 그물에 넣고, 화살촉이 흐를 길과 누를 자리로도 적어 둔다 */
+    const pipe = (pts, r0, r1, id, ox, o = {}) => {
+      const line = o.raw ? pts : cat(pts, o.per || 10), T = trk(line); tube(ves, line, r0, r1, NI[id], ox, ox, o.sides || 8);
+      flows.push({ T, id, r: (r0 + r1) / 2, ox, n: Math.max(1, Math.round(T.len / 0.9)), ph: (flows.length * 0.37) % 1 });
+      for (let s = 0; s <= T.len; s += 0.14) picks.push({ p: T.at(s).p, id, br: !!o.br });   /* br: 큰 혈관에서 갈라진 가지 */
+      return line;
+    };
+    /* 모세혈관 다발: a에서 갈라져 c 둘레로 퍼졌다가 b로 모인다. 가운데 가닥이 흐름 · 적혈구의 길 */
+    const bed = (a, b, c, sp, n, id, o0) => {
+      const mid = cat([a, [lerp(a[0], c[0], 0.55), lerp(a[1], c[1], 0.55), lerp(a[2], c[2], 0.55)], c, [lerp(b[0], c[0], 0.55), lerp(b[1], c[1], 0.55), lerp(b[2], c[2], 0.55)], b], 8), T = trk(mid);
+      for (let i = 0; i < n; i++) {
+        const an = i * 2.39996 + 0.6, rr = Math.pow((i + 0.5) / n, 0.6), of = [sp[0] * Math.sin(an * 1.7 + 1) * rr, sp[1] * Math.cos(an) * rr, sp[2] * Math.sin(an) * rr];
+        const q = k => [c[0] + of[0] * k, c[1] + of[1] * k, c[2] + of[2] * k], h = (e, k) => [lerp(e[0], c[0], 0.42) + of[0] * k, lerp(e[1], c[1], 0.42) + of[1] * k, lerp(e[2], c[2], 0.42) + of[2] * k];
+        tube(ves, cat([a, h(a, 0.5), q(1), h(b, 0.5), b], 7), 0.016, 0.016, NI[id], o0, 1 - o0, 5);
+      }
+      flows.push({ T, id, r: 0.03, ox: o0, bed: true, n: Math.max(2, Math.round(T.len / 0.7)), ph: (flows.length * 0.37) % 1 });
+      for (let s = 0; s <= T.len; s += 0.1) picks.push({ p: T.at(s).p, id });
+      return mid;
+    };
+    /* 온몸순환 */
+    const ao = pipe([[0.24, 6.93, 0.06], [0.15, 7.42, 0.03], [0.19, 7.78, -0.04], [0.3, 7.74, -0.24], [0.24, 7.25, -0.36], [0.15, 6.2, -0.37], [0.1, 5.3, -0.33], BF], 0.105, 0.085, 'AO', 1);
+    const legA = s => pipe([BF, [s * 0.36, 4.52, -0.14], [s * 0.53, 3.6, -0.02], [s * 0.57, 2.6, 0], [s * 0.6, 1.5, -0.04], [s * 0.62, 0.86, -0.02]], 0.07, 0.045, 'AO', 1, { br: 1 });
+    const legV = s => pipe([[s * 0.77, 0.86, 0.05], [s * 0.76, 1.5, 0.04], [s * 0.72, 2.6, 0.08], [s * 0.67, 3.6, 0.08], [s * 0.42, 4.5, -0.04], CV], 0.05, 0.075, 'VC', 0, { br: 1 });
+    const foot = s => bed([s * 0.62, 0.86, -0.02], [s * 0.77, 0.86, 0.05], [s * 0.69, 0.24, 0.36], [0.1, 0.07, 0.13], 6, 'BC', 1);
+    const la = legA(1), lb = foot(1), lv = legV(1); legA(-1); foot(-1); legV(-1);
+    const ivc = pipe([CV, [-0.17, 5.6, -0.25], [-0.21, 6.3, -0.16], [-0.22, 6.84, 0]], 0.095, 0.11, 'VC', 0);
+    pipe([SV, [-0.26, 7.55, 0.04], [-0.24, 7.2, 0.05]], 0.1, 0.1, 'VC', 0);
+    [1, -1].forEach(s => {
+      /* 머리 */
+      pipe([[s > 0 ? 0.21 : 0.1, 7.76, -0.03], [s * 0.19, 8.2, 0], [s * 0.19, 8.68, 0.02], [s * 0.22, 9, 0.06]], 0.05, 0.04, 'AO', 1, { br: 1 });
+      bed([s * 0.22, 9, 0.06], [s * 0.37, 8.98, -0.08], [s * 0.28, 9.45, 0], [0.18, 0.26, 0.34], 9, 'BC', 1);
+      pipe([[s * 0.37, 8.98, -0.08], [s * 0.34, 8.5, -0.07], [s * 0.36, 8.08, -0.06], s > 0 ? [0.02, 8, 0.02] : [-0.3, 7.98, 0], SV], 0.045, 0.06, 'VC', 0, { br: 1 });
+      /* 팔 */
+      pipe([[s > 0 ? 0.27 : 0.12, 7.77, s > 0 ? -0.12 : -0.02], [s * 0.62, 7.93, -0.06], [s * 1.22, 7.84, -0.02], [s * 1.47, 7.25, -0.02], [s * 1.66, 6.1, 0], [s * 1.78, 5, 0.08]], 0.055, 0.04, 'AO', 1, { br: 1 });
+      bed([s * 1.78, 5, 0.08], [s * 1.92, 5, 0.14], [s * 1.9, 4.16, 0.16], [0.09, 0.1, 0.06], 6, 'BC', 1);
+      pipe([[s * 1.92, 5, 0.14], [s * 1.8, 6.1, 0.08], [s * 1.6, 7.25, 0.08], [s * 1.3, 7.96, 0.06], [s * 0.62, 8.06, 0.05], SV], 0.042, 0.06, 'VC', 0, { br: 1 });
+      /* 배 */
+      pipe([[0.14, 5.95, -0.37], [s * 0.3 + 0.1, 5.92, -0.2], [s * 0.52, 5.82, -0.05]], 0.05, 0.045, 'AO', 1, { br: 1 });
+      bed([s * 0.52, 5.82, -0.05], [s * 0.5 - 0.04, 5.3, -0.05], [s * 0.64, 5.56, 0.14], [0.16, 0.26, 0.2], 9, 'BC', 1);
+      pipe([[s * 0.5 - 0.04, 5.3, -0.05], [s * 0.2 - 0.1, 5.28, -0.2], [-0.16, 5.45, -0.25]], 0.045, 0.055, 'VC', 0, { br: 1 });
+    });
+    /* 허파순환 */
+    const pat = pipe([[-0.02, 6.93, 0.22], [0.02, 7.24, 0.22], TP], 0.1, 0.09, 'PA', 0);
+    const paB = s => pipe([TP, s > 0 ? [0.33, 7.5, 0.2] : [-0.2, 7.5, -0.16], [s * 0.56 + (s > 0 ? 0.08 : 0), 7.42, -0.03]], 0.075, 0.06, 'PA', 0);   /* 왼쪽 가지는 대동맥 앞으로, 오른쪽 가지는 대정맥 뒤로 — 01의 심장 모형과 같게 */
+    const lungB = s => bed([s * 0.56 + (s > 0 ? 0.08 : 0), 7.42, -0.03], [s * 0.6 + 0.04, 6.86, -0.08], [s * 0.88 + 0.04, 7.1, 0], [0.2, 0.7, 0.32], 16, 'LC', 0);
+    const pvB = s => pipe([[s * 0.6 + 0.04, 6.86, -0.08], s < 0 ? [-0.2, 6.99, -0.2] : [0.6, 7, -0.12], s < 0 ? [0.24, 7.08, -0.17] : [0.5, 7.07, -0.12]], 0.055, 0.07, 'PV', 1);
+    const pa = paB(-1), lc = lungB(-1), pv = pvB(-1); paB(1); lungB(1); pvB(1);
+    /* 적혈구가 가는 길(칸 10개) */
+    const join = (...l) => trk(l.reduce((a, b) => a.concat(b.slice(a.length ? 1 : 0)), []));
+    NT.LV = trk(cat([[0.34, 6.84, 0.02], [0.42, 6.42, 0.1], [0.31, 6.62, 0.06], [0.24, 6.93, 0.06]], 8));
+    NT.AO = join(ao, la); NT.BC = trk(lb); NT.VC = join(lv, ivc);
+    NT.RA = trk(cat([[-0.22, 6.84, 0], [-0.21, 7.04, 0.06], [-0.11, 6.9, 0.15]], 8));
+    NT.RV = trk(cat([[-0.11, 6.9, 0.15], [0.14, 6.48, 0.22], [0.03, 6.7, 0.22], [-0.02, 6.93, 0.22]], 8));
+    NT.PA = join(pat, pa); NT.LC = trk(lc); NT.PV = trk(pv);
+    NT.LA = trk(cat([[0.24, 7.08, -0.17], [0.36, 7.07, -0.07], [0.34, 6.84, 0.02]], 8));
+    ['RA', 'RV', 'LA', 'LV'].forEach(id => { for (let s = 0; s <= NT[id].len; s += 0.08) picks.push({ p: NT[id].at(s).p, id, room: true }); });
+    /* 덩어리 */
+    const body = nets(bodyD, [-2.3, -0.12, -0.92], [2.3, 10.1, 0.92], 0.085), lung = nets(lungD, [-1.3, 6, -0.62], [1.36, 8.16, 0.58], 0.05), shell = nets(heartD, [-0.56, 5.98, -0.42], [0.86, 7.4, 0.62], 0.05);
+    const rooms = bag(); ROOMS.forEach(([id, ox, f]) => { const m = nets(f, [-0.46, 6.2, -0.32], [0.62, 7.28, 0.42], 0.035), b = rooms.pos.length / 3; for (let i = 0; i < m.pos.length; i += 3) { rooms.pos.push(m.pos[i], m.pos[i + 1], m.pos[i + 2]); rooms.nor.push(m.nor[i], m.nor[i + 1], m.nor[i + 2]); rooms.col.push(ox, 0, 0); rooms.aux.push(NI[id]); } m.idx.forEach(v => rooms.idx.push(v + b)); });
+    const vs = pack(ves), rm = pack(rooms);
+    geo = { ves: vs, rooms: rm, body, lung, shell, flows, picks, NT, ms: Math.round(performance.now() - t0), count: { v: (vs.pos.length + rm.pos.length + body.pos.length + lung.pos.length + shell.pos.length) / 3, t: (vs.idx.length + rm.idx.length + body.idx.length + lung.idx.length + shell.idx.length) / 3 } };
+  }
+
+  /* ═══ 그리기 ═══ */
+  const VS = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in float aAux;
+uniform mat4 uVP, uModel; uniform mat3 uNrm;
+out vec3 vN, vP, vCol; out float vAux; out vec2 vS;
+void main(){ vec4 w = uModel*vec4(aPos,1.); vP = aPos; vCol = aCol; vAux = aAux; vN = uNrm*(mat3(uModel)*aNor); gl_Position = uVP*w; vS = gl_Position.xy/gl_Position.w; }`;
+  const FS = `#version 300 es
+precision highp float;
+in vec3 vN, vP, vCol; in float vAux; in vec2 vS;
+uniform int uMode, uHl; uniform vec3 uRich, uPoor, uStripe, uPlain; uniform vec4 uShell, uBox; uniform vec2 uRim, uDim, uFade; uniform float uPx, uGlow;
+out vec4 o;
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x), f.y), mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x), f.y), f.z); }
+void main(){
+  float ef = smoothstep(uBox.x, uBox.x+uFade.x, vS.x)*(1.-smoothstep(uBox.z-uFade.x, uBox.z, vS.x))*smoothstep(uBox.y, uBox.y+uFade.y, vS.y)*(1.-smoothstep(uBox.w-uFade.y, uBox.w, vS.y));
+  if(ef < .004) discard;
+  if(uMode==3){ o = vec4(vCol,1.)*ef; return; }
+  vec3 N = normalize(vN);
+  const vec3 L1 = vec3(-.381,.551,.742), L2 = vec3(.619,-.2,.759), HV = vec3(-.204,.295,.934);
+  if(uMode==1){   /* 비치는 덩어리: 앞면만, 가장자리일수록 짙게 */
+    if(N.z < 0.) discard;
+    float k = dot(N,L1)*.5+.5, a = clamp(uShell.a + uRim.x*pow(1.-N.z, uRim.y), 0., .94);
+    vec3 c = uShell.rgb*(.74 + .34*k*k)*(.95 + .1*vn(vP*3.4));
+    o = vec4(c*a, a)*ef; return;
+  }
+  if(N.z < 0.) N = -N;
+  float ox = clamp(vCol.x, 0., 1.);
+  int g = int(vAux+.5);
+  float dm = g < 5 ? uDim.x : uDim.y;
+  vec3 base = mix(uPoor, uRich, ox);
+  float sc = (gl_FragCoord.x + gl_FragCoord.y)/(uPx*6.6), sf = abs(fract(sc)-.5), sw = fwidth(sc);
+  base = mix(base, uStripe, (1.-smoothstep(.135-sw, .135+sw, sf))*.78*(1.-smoothstep(.3,.7,ox))*(1.-dm));   /* 산소가 적은 혈액은 줄무늬 */
+  base = mix(base, uPlain, dm);
+  if(g == uHl) base = mix(base, vec3(1.), uGlow);
+  float k = dot(N,L1)*.5+.5; k *= k;
+  float lit = mix(1., .42 + .64*k + .12*max(dot(N,L2),0.), .55);
+  vec3 c = base*lit + vec3(1.,.96,.92)*pow(max(dot(N,HV),0.),26.)*.12*(1.-dm);
+  o = vec4(c,1.)*ef;
+}`;
+  let C = null, gl = null, pr = null, U = {}, M = null, bad = false, live = null, swayed = false, HV = null, HB = null, hbuf = null, nHead = 0, quality = 1, slow = 0;
+  const MAXV = 240 * 9;
+
+  function ready() {
+    if (bad) return false; if (pr) return Heart3D.ok;
+    if (!Heart3D.ready()) return false; C = Heart3D.core(); if (!C) return false; gl = C.gl;
+    try {
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      pr = p; SS.onTheme(() => { if (live) live.redraw(); }); ['uVP', 'uModel', 'uNrm', 'uMode', 'uHl', 'uRich', 'uPoor', 'uStripe', 'uPlain', 'uShell', 'uBox', 'uRim', 'uDim', 'uFade', 'uPx', 'uGlow'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
+    } catch (e) { bad = true; pr = null; if (window.console) console.warn('몸속 모형을 쓸 수 없어 두 고리 그림만 보여 줍니다.', e); return false; }
+    return true;
+  }
+  function need() {
+    if (!geo) build(); if (M) return;
+    M = { ves: C.mesh(geo.ves), rooms: C.mesh(geo.rooms), body: C.mesh(geo.body), lung: C.mesh(geo.lung), shell: C.mesh(geo.shell) };
+    /* 화살촉: 프레임마다 다시 채우는 버퍼 하나(자리 3 + 색 3) */
+    HV = gl.createVertexArray(); gl.bindVertexArray(HV); HB = gl.createBuffer(); hbuf = new Float32Array(MAXV * 6); gl.bindBuffer(gl.ARRAY_BUFFER, HB); gl.bufferData(gl.ARRAY_BUFFER, hbuf.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12); gl.bindVertexArray(null);
+  }
+  const hex = (s, d) => { const m = /^#([0-9a-f]{6})$/i.exec((s || '').trim()); if (!m) return d; const n = parseInt(m[1], 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+  const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
+
+  /* 장면에 붙이기. o: {x, y, unit, names, onView, onUser, onPick} — 두 고리 그림(400×580 × unit)이 있던 상자에 몸을 넣는다 */
+  function mount(st, o = {}) {
+    need(); const svg = st.svg, px = st.px, host = st.host, cv = C.cv, un = o.unit || 1, X0 = o.x || 0, Y0 = o.y || 0, RW = 400 * un, RH = 580 * un, NT = geo.NT;
+    let yaw = 0, pitch = 0, tw = null, zoomT = 0, zk = 0, R = null, T3 = [0, 0, 0], K = 1, alive = true, dirty = true, dark = false, shellC = null, seen = 0;
+    let lastPal = null, onlyK = '', dim = [0, 0], hlId = null, hlT = 0, dist = 0, beat = 0, bt = 0, nowId = null, placed = false;
+    host.classList.add('h3'); C.bindTurn(host);
+    const take = () => { if (!alive || !Heart3D.ok) return; if (cv.parentNode !== host) { host.insertBefore(cv, host.firstChild); dirty = true; } C.use(B); };
+    /* 시점 */
+    const cam = () => {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), e = ss(zk), P = [0, 1, 2].map(i => lerp(CAM[0].p[i], CAM[1].p[i], e));
+      R = [cy, 0, sy, sp * sy, cp, -sp * cy, -cp * sy, sp, cp * cy]; K = lerp(CAM[0].k, CAM[1].k, e);
+      for (let i = 0; i < 3; i++) T3[i] = -(R[i * 3] * P[0] + R[i * 3 + 1] * P[1] + R[i * 3 + 2] * P[2]);
+    };
+    const CX = X0 + RW / 2, CY = Y0 + RH / 2 + 6 * un;
+    const proj = p => { const xv = R[0] * p[0] + R[1] * p[1] + R[2] * p[2] + T3[0], yv = R[3] * p[0] + R[4] * p[1] + R[5] * p[2] + T3[1], zv = R[6] * p[0] + R[7] * p[1] + R[8] * p[2] + T3[2], f = D * SPU * un * K / (D - zv); return [CX + xv * f, CY - yv * f, zv]; };
+    const inBox = (q, m = 0) => q[0] > X0 + m && q[0] < X0 + RW - m && q[1] > Y0 + m && q[1] < Y0 + RH - m;
+    cam();
+
+    /* ── 얹는 것: 강조 · 이음줄 · 이름표 · 적혈구 ── */
+    const ghl = E('path', { class: 'b3-hl', d: 'M0 0' }, svg), gl2 = G(svg, 'b3-leads'), gn = G(svg, 'pills b3');
+    const onT = (T, x) => { let b = T.at(0).p, bd = 9; for (let q = 0; q <= T.len; q += 0.02) { const p = T.at(q).p, d = Math.abs(p[0] - x); if (d < bd) { bd = d; b = p; } } return b; };   /* 길 위에서 x가 가장 가까운 점 — 이름표 점이 늘 그 혈관 위에 온다 */
+    const AN = {   /* 이름표가 가리키는 자리. 폐동맥 · 폐정맥은 심장과 오른쪽 허파 사이에 드러난 곳 */
+      LUNG: [-0.98, 7.62, 0.3], HEART: [0.44, 6.42, 0.34], LV: [0.4, 6.5, 0.2], AO: [0.16, 5.7, -0.3], BC: [0.7, 0.42, 0.3], VC: [-0.19, 6.0, -0.2], RA: [-0.22, 7.05, 0.2],
+      RV: [0.02, 6.62, 0.3], PA: onT(NT.PA, -0.45), LC: NT.LC.at(NT.LC.len / 2).p, PV: onT(NT.PV, -0.46), LA: [0.4, 7.1, 0.06],
+    };
+    const callouts = {};
+    const mk = (id, cls) => {
+      const q = px.g(gn, 0, 0, 'pill ' + cls), r = E('rect', { class: 'pl-r' }, q.g), t1 = E('text', { 'text-anchor': 'middle', class: 'pl-t' }, q.g), t2 = E('text', { 'text-anchor': 'middle', class: 'pl-t' }, q.g);
+      const c = callouts[id] = { id, q, r, t1, t2, lead: E('path', { class: 'b3-ld' }, gl2), dot: E('circle', { class: 'b3-dot', r: 0 }, gl2), text: '', on: false, w: 46, h: 24, side: 0, vis: false };
+      show(q.g, false); show(c.lead, false); show(c.dot, false); return c;
+    };
+    const setText = (c, text) => {
+      if (c.text === text) return; c.text = text;
+      const i = text.length > 6 ? text.indexOf(' ') : -1, a = i > 0 ? text.slice(0, i) : text, b = i > 0 ? text.slice(i + 1) : '', n = Math.max(a.length, b.length);
+      c.t1.textContent = a; c.t2.textContent = b; c.w = Math.max(46, Math.round(n * 12.8 + 18)); c.h = b ? 38 : 24;
+      attr(c.r, 'x', -c.w / 2); attr(c.r, 'y', -c.h / 2); attr(c.r, 'width', c.w); attr(c.r, 'height', c.h); attr(c.r, 'rx', 12); attr(c.t1, 'y', b ? -2.6 : 4.4); attr(c.t2, 'y', 12.4); show(c.t2, !!b);
+    };
+    if (o.names) { ['LUNG', 'HEART'].forEach(id => { const c = mk(id, 'on org'); setText(c, id === 'LUNG' ? TERMS.lung : '심장'); c.on = true; }); ORDER.forEach(id => mk(id, '')); }
+    const ROOM = { RA: 1, RV: 1, LA: 1, LV: 1 };
+    function layoutNames() {
+      const u = px.u, cols = [[], []];
+      for (const id in callouts) {
+        const c = callouts[id], q = proj(AN[id]), far = ROOM[id] && zk < 0.5 && nowId !== id;   /* 방 이름은 가슴을 크게 볼 때(또는 적혈구가 그 방에 있을 때)만 */
+        c.vis = c.on && !far && inBox(q, 8 * u) && !(id === 'HEART' && zk >= 0.5 && ['RA', 'RV', 'LA', 'LV'].some(k => callouts[k].on));
+        show(c.q.g, c.vis); show(c.lead, c.vis); show(c.dot, c.vis); if (!c.vis) continue;
+        if (!c.side || Math.abs(q[0] - CX) > 14 * u) c.side = q[0] < CX ? -1 : 1;
+        c.ax = q[0]; c.ay = q[1]; cols[c.side < 0 ? 0 : 1].push(c);
+      }
+      cols.forEach((l, si) => {
+        l.sort((a, b) => a.ay - b.ay); const top = Y0 + 34 * u, bot = Y0 + RH - 54 * u, gap = 4 * u;
+        let y = top; l.forEach(c => { const h = c.h * u; c.y = Math.max(c.ay, y + h / 2); y = c.y + h / 2 + gap; });
+        y = bot; for (let i = l.length - 1; i >= 0; i--) { const c = l[i], h = c.h * u; c.y = Math.min(c.y, y - h / 2); y = c.y - h / 2 - gap; }
+        l.forEach(c => {
+          const w = c.w * u, x = si ? X0 + RW - 5 * u - w / 2 : X0 + Math.max(5 * u, o.padL || 0) + w / 2, ex = si ? x - w / 2 : x + w / 2;
+          px.move(c.q, N1(x), N1(c.y)); attr(c.lead, 'd', `M${N1(ex)} ${N1(c.y)}L${N1(c.ax)} ${N1(c.ay)}`); attr(c.dot, 'cx', N1(c.ax)); attr(c.dot, 'cy', N1(c.ay)); attr(c.dot, 'r', N1(2.6 * u));
+        });
+      });
+    }
+    /* 적혈구 표식(두 고리 그림과 같은 그림) */
+    const gr = G(svg, 'rbc'), ri = G(gr), sq = []; img('rbc', ri, -15, -15, 30, 30);
+    for (let i = 0; i < 3; i++) { const c = G(ri, 'cargo'); c.setAttribute('transform', `translate(${[-8, 0, 8][i]} ${[-9, -11, -9][i]})`); E('rect', { x: -4.6, y: -4.6, width: 9.2, height: 9.2, rx: 1.4, class: 'chipb' }, c); E('rect', { x: -2.9, y: -2.9, width: 5.8, height: 5.8, class: 'p-o2' }, c); sq.push(c); }
+    show(gr, false);
+    const pos = (id, f) => { const q = NT[id].at(NT[id].len * f), a = proj(q.p), b = proj([q.p[0] + q.t[0] * 0.05, q.p[1] + q.t[1] * 0.05, q.p[2] + q.t[2] * 0.05]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: a[0], y: a[1], tx: (b[0] - a[0]) / l, ty: (b[1] - a[1]) / l }; };
+    let rb = null;
+    const putRbc = () => { if (!rb) { show(gr, false); return null; } show(gr, true); const q = pos(rb.id, rb.f); attr(gr, 'transform', `translate(${N1(q.x)} ${N1(q.y)}) scale(${N1(rb.k * un)})`); show(gr, inBox([q.x, q.y], 4 * px.u)); return q; };
+    function hlPath() {
+      if (!hlId || !NT[hlId]) { attr(ghl, 'd', 'M0 0'); return; }
+      const T = NT[hlId], n = Math.max(2, Math.round(T.len / 0.12)); let d = '';
+      for (let i = 0; i <= n; i++) { const q = proj(T.at(T.len * i / n).p); d += (i ? 'L' : 'M') + N1(q[0]) + ' ' + N1(q[1]); }
+      attr(ghl, 'd', d); attr(ghl, 'stroke-width', N1((ROOM[hlId] ? 20 : 13) * px.u * Math.sqrt(K)));
+    }
+    const overlay = () => { layoutNames(); putRbc(); hlPath(); };
+
+    /* ── 그리기 ── */
+    const vp = new Float32Array(16), nm = new Float32Array(9), I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), mm = new Float32Array(16);
+    function colors() {
+      const c = C.colors(host); if (c === lastPal) return c; lastPal = c;
+      const cs = getComputedStyle(host), bg = hex(cs.getPropertyValue('--stage'), [0.96, 0.95, 0.93]); dark = bg[0] * 0.3 + bg[1] * 0.5 + bg[2] * 0.2 < 0.45;
+      shellC = dark ? { body: [0.8, 0.77, 0.74], lung: [0.9, 0.66, 0.66], heart: [0.86, 0.56, 0.52], plain: [0.3, 0.31, 0.33] } : { body: [0.46, 0.4, 0.37], lung: [0.82, 0.5, 0.5], heart: [0.74, 0.42, 0.38], plain: [0.78, 0.76, 0.74] };
+      return c;
+    }
+    function fit() {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (w * h))) * quality, Wd = Math.max(2, Math.round(w * dpr)), Hh = Math.max(2, Math.round(h * dpr));
+      if (cv.width !== Wd || cv.height !== Hh) { cv.width = Wd; cv.height = Hh; } return true;
+    }
+    /* 화살촉을 버퍼에 채운다: 대롱마다 같은 간격으로, 카메라를 보게 세워서 */
+    function heads() {
+      const cd = [R[6], R[7], R[8]], k0 = 0.74 / Math.pow(K, 0.6), c = C.colors(host); let n = 0;
+      const tri = (p, t, s, k, z, col) => {
+        if (n + 3 > MAXV) return; const q = [[-0.06, -0.09], [0.12, 0], [-0.06, 0.09]];
+        for (let i = 0; i < 3; i++) { const lx = q[i][0] * k, ly = q[i][1] * k, b = (n + i) * 6; hbuf[b] = p[0] + t[0] * lx + s[0] * ly + cd[0] * z; hbuf[b + 1] = p[1] + t[1] * lx + s[1] * ly + cd[1] * z; hbuf[b + 2] = p[2] + t[2] * lx + s[2] * ly + cd[2] * z; hbuf[b + 3] = col[0]; hbuf[b + 4] = col[1]; hbuf[b + 5] = col[2]; }
+        n += 3;
+      };
+      geo.flows.forEach(F => {
+        const sys = NI[F.id] < 5; if (onlyK && (onlyK === 'S') !== sys) return;
+        for (let i = 0; i < F.n; i++) {
+          const f = SS.REDUCED ? (i + 0.5) / F.n : ((dist / F.T.len + (i + F.ph) / F.n) % 1), q = F.T.at(F.T.len * f), t = q.t;
+          let sx = cd[1] * t[2] - cd[2] * t[1], sy = cd[2] * t[0] - cd[0] * t[2], sz = cd[0] * t[1] - cd[1] * t[0]; const sl = Math.hypot(sx, sy, sz); if (sl < 0.3) continue;   /* 길이 눈 쪽을 향하면 그리지 않는다 */
+          sx /= sl; sy /= sl; sz /= sl;
+          const rich = F.bed ? (F.ox ? f < 0.5 : f > 0.5) : !!F.ox, k = k0 * (F.bed ? 0.82 : 1) * (SS.REDUCED ? 1 : Math.min(1, f * 8, (1 - f) * 8)), z = F.r + 0.03, s = [sx, sy, sz];
+          tri(q.p, t, s, k * (rich ? 1.5 : 1.62), z, rich ? [0.169, 0.059, 0.071] : [0.086, 0.129, 0.235]); tri(q.p, t, s, k * (rich ? 1 : 1.14), z + 0.012, [1, 1, 1]); if (!rich) tri(q.p, t, s, k * 0.7, z + 0.024, c.poor);
+        }
+      });
+      nHead = n / 3; return n;
+    }
+    function render() {
+      if (!alive || !Heart3D.ok || cv.parentNode !== host || !C.vis || !fit()) return false;
+      const c = colors(), vw = st.vw, vh = st.vh, s = SPU * un * K;
+      const a = 2 * D * s / vw, b = 2 * CX / vw - 1, cc = 2 * D * s / vh, e = 1 - 2 * CY / vh, n = D - 9, f = D + 9, A = -(f + n) / (f - n), Bq = -2 * f * n / (f - n);
+      const Vw = [R[0], R[1], R[2], T3[0], R[3], R[4], R[5], T3[1], R[6], R[7], R[8], T3[2] - D];
+      for (let j = 0; j < 4; j++) { vp[j * 4] = a * Vw[j] - b * Vw[8 + j]; vp[j * 4 + 1] = cc * Vw[4 + j] - e * Vw[8 + j]; vp[j * 4 + 2] = A * Vw[8 + j] + (j === 3 ? Bq : 0); vp[j * 4 + 3] = -Vw[8 + j]; }
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) nm[j * 3 + i] = R[i * 3 + j];
+      gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); gl.stencilMask(0xff); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniformMatrix3fv(U.uNrm, false, nm); gl.uniformMatrix4fv(U.uModel, false, I4);
+      gl.uniform3fv(U.uRich, c.rich); gl.uniform3fv(U.uPoor, c.poor); gl.uniform3fv(U.uStripe, c.stripe); gl.uniform3fv(U.uPlain, shellC.plain); gl.uniform2f(U.uDim, dim[0], dim[1]);
+      gl.uniform1i(U.uHl, hlId ? NI[hlId] : -1); gl.uniform1f(U.uGlow, 0.22 + 0.16 * Math.sin(hlT * 5)); gl.uniform1f(U.uPx, cv.width / host.clientWidth);
+      gl.uniform4f(U.uBox, 2 * X0 / vw - 1, 1 - 2 * (Y0 + RH) / vh, 2 * (X0 + RW) / vw - 1, 1 - 2 * Y0 / vh); gl.uniform2f(U.uFade, 2 * 16 * un / vw, 2 * 16 * un / vh);
+      const draw = (m, mode) => { gl.uniform1i(U.uMode, mode); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
+      const pump = on => { if (!on) { gl.uniformMatrix4fv(U.uModel, false, I4); return; } const k = 1 - 0.05 * beat; mm.set([k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, HC[0] * (1 - k), HC[1] * (1 - k), HC[2] * (1 - k), 1]); gl.uniformMatrix4fv(U.uModel, false, mm); };
+      /* 1. 불투명: 대롱 · 방 속 혈액 · 화살촉 */
+      draw(M.ves, 0); pump(true); draw(M.rooms, 0); pump(false);
+      const hn = heads(); if (hn) { gl.uniform1i(U.uMode, 3); gl.bindVertexArray(HV); gl.bindBuffer(gl.ARRAY_BUFFER, HB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, hbuf.subarray(0, hn * 6)); gl.drawArrays(gl.TRIANGLES, 0, hn); }
+      /* 2. 비치는 것: 심장 벽 → 허파 → 몸(깊이는 견주기만) */
+      gl.depthMask(false);
+      const shellDraw = (m, col, base, rim, pw) => { gl.uniform4f(U.uShell, col[0], col[1], col[2], base); gl.uniform2f(U.uRim, rim, pw); draw(m, 1); };
+      pump(true); shellDraw(M.shell, shellC.heart, 0.16, 0.6, 1.5); pump(false);
+      shellDraw(M.lung, shellC.lung, dark ? 0.2 : 0.18, 0.5, 1.7);
+      shellDraw(M.body, shellC.body, dark ? 0.1 : 0.075, dark ? 0.66 : 0.6, 2.1);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+      return true;
+    }
+    const spring = (v, to, dt, w) => v + (to - v) * (1 - Math.exp(-dt * w));
+    /* 한 프레임: 흐름 · 박동 · 시점 → 그리기 → 얹는 것 */
+    function frame(dt) {
+      if (!alive) return; take(); const mv = dt > 0 && !SS.REDUCED;
+      if (dt > 0 && C.vis) { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && quality > 0.5) { quality = Math.max(0.5, quality * 0.75); slow = 0; } }
+      if (mv) { bt = (bt + dt / 1.05) % 1; beat = bt < 0.14 ? Math.sin(bt / 0.14 * Math.PI / 2) : Math.exp(-(bt - 0.14) * 6); dist += dt * 1.5 * (0.72 + 0.7 * beat); hlT += dt; dirty = true; }
+      const zt = zoomT; if (Math.abs(zk - zt) > 0.001) { zk = SS.REDUCED || !(dt > 0) ? zt : Math.abs(zt - zk) < 0.01 ? zt : zk + Math.sign(zt - zk) * Math.min(Math.abs(zt - zk), dt / 0.55); dirty = true; }
+      const dm = onlyK === 'P' ? [1, 0] : onlyK === 'S' ? [0, 1] : [0, 0]; for (let i = 0; i < 2; i++) if (dim[i] !== dm[i]) { dim[i] = SS.REDUCED || !(dt > 0) ? dm[i] : Math.abs(dm[i] - dim[i]) < 0.02 ? dm[i] : spring(dim[i], dm[i], dt, 9); dirty = true; }
+      if (dt > 0) { seen += dt; if (!swayed && !SS.REDUCED && seen > 0.9) { swayed = true; if (!yaw && !pitch) tw = { q: [[0.6, 0.06, 1.1], [-0.4, -0.03, 1.4], [0, 0, 1.0]], t: 0, from: [0, 0] }; } }
+      if (tw && dt > 0) { const q = tw.q[0]; tw.t += dt / q[2]; const k = ss(Math.min(1, tw.t)); yaw = lerp(tw.from[0], q[0], k); pitch = lerp(tw.from[1], q[1], k); if (tw.t >= 1) { tw.from = [q[0], q[1]]; tw.t = 0; tw.q.shift(); if (!tw.q.length) tw = null; } dirty = true; }
+      if (!dirty) return; const moved = viewKey();
+      cam(); if (render()) dirty = false; if (moved || !placed) { placed = true; overlay(); if (o.onView) o.onView(); } else if (hlId) hlPath();
+    }
+    let vk = '';
+    const viewKey = () => { const k = [yaw.toFixed(4), pitch.toFixed(4), zk.toFixed(3), st.vw, px.u].join(); if (k === vk) return false; vk = k; return true; };
+
+    /* ── 누르기: 끌지 않고 뗀 자리에서 가장 가까운 혈관 · 방 ── */
+    function pickQ(x, y) {
+      const lim = 17 * px.u; let best = null, bd = 1e9;
+      geo.picks.forEach(q => { const s = proj(q.p), d = Math.hypot(s[0] - x, s[1] - y) - (q.room ? 3 * px.u : 0) - s[2] * 0.4 * px.u; if (d < bd && Math.hypot(s[0] - x, s[1] - y) < lim * (q.room ? 1.2 : 1)) { bd = d; best = q; } });
+      return best;
+    }
+    const pickAt = (x, y) => { const q = pickQ(x, y); return q ? q.id : null; };
+    let dn = null;
+    const pd = e => { dn = (e.target.closest && e.target.closest('.hit,button')) ? null : { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; };
+    const pu = e => {
+      if (!dn || e.pointerId !== dn.id || !alive) { dn = null; return; } const q = dn; dn = null; if (Math.hypot(e.clientX - q.x, e.clientY - q.y) > 6 || performance.now() - q.t > 600) return;
+      const r = svg.getBoundingClientRect(), k = pickQ((e.clientX - r.left) / r.width * st.vw, (e.clientY - r.top) / r.height * st.vh); if (o.onPick) o.onPick(k ? k.id : null, !!(k && k.br));
+    };
+    host.addEventListener('pointerdown', pd); host.addEventListener('pointerup', pu);
+
+    const B = {
+      is3d: true, body: true, scale: un, pills: callouts, heart: null,
+      at: (x, y) => [x, y], pos,
+      only(k) { onlyK = k === 'P' || k === 'S' ? k : ''; dirty = true; }, flow(dt) { frame(dt); },
+      get onlyK() { return onlyK; }, get flowN() { return nHead; }, get flowT() { return (dist / 10) % 1; },
+      name(k, text, on) { const c = callouts[k]; if (!c) return; setText(c, text || ''); if (c.on !== !!on) { c.on = !!on; c.q.g.classList.toggle('on', !!on); vk = ''; dirty = true; } },
+      spread() { }, now(id) { if (id === nowId) return; nowId = id || null; for (const k in callouts) callouts[k].q.g.classList.toggle('now', k === nowId); vk = ''; dirty = true; },
+      hl(id) { hlId = id && NT[id] ? id : null; hlT = 0; hlPath(); dirty = true; },
+      rbc(id, f, n, k = 1) { if (id == null) { rb = null; show(gr, false); return null; } rb = { id, f, k }; sq.forEach((c, i) => show(c, n === 1 ? i === 1 : i < n)); const q = putRbc(); return { x: q.x, y: q.y, back: false, off: !inBox([q.x, q.y], 4 * px.u) }; },
+      project: Scenes.projector(pos, (x, y) => [x, y]),
+      turn(dy, dp) { tw = null; swayed = true; yaw = wrap(yaw + dy); pitch = clamp(pitch + dp, -PIT, PIT); dirty = true; if (o.onUser) o.onUser(); },
+      home() { swayed = true; if (SS.REDUCED) { tw = null; yaw = pitch = 0; } else tw = { q: [[0, 0, 0.5]], t: 0, from: [yaw, pitch] }; dirty = true; },
+      zoom(on) { zoomT = on ? 1 : 0; dirty = true; }, get zoomed() { return zoomT > 0.5; }, get settled() { return Math.abs(zk - zoomT) < 0.001; },
+      take, redraw() { dirty = true; vk = ''; },
+      /* 두 고리 그림으로 돌아갈 때: 캔버스를 놓고, 끌기 · 누르기를 뗀다 */
+      drop() { alive = false; if (live === B) live = null; host.classList.remove('h3', 'turning'); host.removeEventListener('pointerdown', pd); host.removeEventListener('pointerup', pu); if (cv.parentNode === host) cv.remove(); C.free(B); },   /* 지금 붙은 것이 이 모형일 때만 놓는다(01의 심장이 붙어 있으면 그대로) */
+      pick: pickAt, proj,
+      get view() { return { yaw, pitch, zoom: +zk.toFixed(3), heads: nHead, dim: dim.slice(), hl: hlId, beat: +beat.toFixed(3), dark, names: Object.keys(callouts).filter(k => callouts[k].vis), quality }; },
+    };
+    live = B; if (SS.screen && SS.screen() === 'loop') take();
+    return B;
   }
   return { ready, mount, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
 })();
@@ -3236,6 +3722,11 @@ const SPOT_TEXT = {
   PA: `심장에서 나가 ${LUNG}로 가는 혈관이에요.`, PV: `${LUNG}에서 나와 심장으로 들어오는 혈관이에요.`,
   AO: '심장에서 나가 온몸으로 가는 가장 굵은 혈관이에요.', VC: '온몸에서 나와 심장으로 들어오는 혈관이에요.',
   LC: `${LUNG} 속에 그물처럼 퍼진 아주 가는 혈관이에요.`, BC: '온몸의 조직 세포 사이에 그물처럼 퍼진 아주 가는 혈관이에요.',
+};
+/* 02 몸속 모형 — 큰 혈관에서 갈라진 가지를 눌렀을 때: [이름을 붙인 뒤, 붙이기 전] */
+const BRANCH_TEXT = {
+  AO: [`${NM('AO')}에서 갈라져 나온 혈관이에요. ${TERMS.rich}을 온몸 곳곳으로 보내요.`, '이 자리는 — 심장에서 나온 굵은 혈관에서 갈라져 온몸 곳곳으로 가는 혈관이에요.'],
+  VC: [`${NM('VC')}으로 모이는 혈관이에요. 온몸을 돌고 온 혈액을 심장 쪽으로 보내요.`, '이 자리는 — 온몸을 돌고 온 혈액이 모여 심장 쪽으로 가는 혈관이에요.'],
 };
 /* 적혈구가 그 칸에 있을 때 — kind · dir · oxygen · loop에서 만든다 */
 const PLACE = id => BodyFlow.loopOf(id) === 'pulmonary' ? LUNG : '온몸';
@@ -3291,6 +3782,8 @@ const TEXT = {
     script: '발표 대본의 빈칸 6곳을 골라 채워 보세요.', done: '발표 대본을 완성했어요. 저장해서 발표에 써 보세요.', wrong: '적혈구를 그 칸까지 끌어 보면 알 수 있어요.',
     lockRide: '이름 카드 10장을 먼저 붙여요.', lockScript: '적혈구를 끌어 한 바퀴를 먼저 돌아요.',
     only: { both: '두 순환을 함께 보여 줘요. 하나만 골라 볼 수 있어요.', P: '허파순환 · 심장에서 나와 허파를 지나 다시 심장으로 돌아오는 길', S: '온몸순환 · 심장에서 나와 온몸을 지나 다시 심장으로 돌아오는 길' },
+    body: { alt: `속이 비치는 몸 안의 심장 · ${LUNG} · 혈관을 보여 주는 몸속 모형`, cards: '이름 카드는 두 고리 그림에서 붙여요.', tip: '끌면 몸이 돌아가요 · 혈관을 눌러 보세요', tipS: '끌어서 돌리기 · 눌러 보기', away: n => `적혈구는 지금 ${n}에 있어요. ‘가슴 크게 보기’를 끄면 보여요.`,
+      hello: named => named ? '몸속 모형이에요. 끌어서 돌려 보고, 혈관을 눌러 어디를 지나는 길인지 알아보세요.' : '몸속 모형이에요. 혈관을 누르면 어떤 자리인지 알려 줘요. 이름 카드는 두 고리 그림에서 붙여요.' },
   },
   pulse: {
     first: '손목 안쪽, 엄지 쪽에 검지와 중지를 대고 맥박을 찾아요. ‘시작’을 누른 뒤 맥박이 느껴질 때마다 톡 두드려요.',
@@ -3308,12 +3801,13 @@ const MODEL_LIMITS = [
   '모세혈관과 적혈구는 알아보기 쉽게 크게 확대해 그렸어요.',
   '입체 심장은 방과 혈관의 자리를 알아보기 쉽게 다듬은 모형이에요. 실제 심장은 조금 비스듬히 놓여 있고, 혈관이 앞뒤로 더 겹쳐 있어요.',
   '심장 겉의 가는 혈관은 모양만 나타냈어요. 심장 근육에 혈액을 보내는 혈관이에요.',
+  '몸속 모형은 큰 혈관의 길만 단순하게 나타냈어요. 실제 혈관은 온몸에 훨씬 촘촘히 퍼져 있고, 모세혈관은 눈에 보이지 않을 만큼 가늘어요.',
 ];
 const HELP = {
-  how: `<ol class="tb-list"><li><b>01 심장</b> 입체 심장을 끌어 돌려 보고, ‘잘라 보기’를 밀어 속을 들여다보세요. ‘박동 보기’를 누르면 저절로 뛰고, ① → ② → ③을 누르면 한 박자씩 뛰어요. ‘허파순환’이나 ‘온몸순환’을 누르면 그 순환에 드는 혈관만 또렷하게 보여요. ‘단순화’ 모형에서는 심방과 심실을 꾹 눌러 한 박자를 만들어요.</li><li><b>02 순환 경로</b> 이름 카드를 붙이고, 적혈구를 끌어 한 바퀴 돌아요. 한 바퀴를 돌면 발표 대본이 열려요. ‘한 순환만 보기’로 허파순환과 온몸순환을 따로 볼 수 있어요.</li><li><b>03 내 맥박</b> 쉴 때와 운동 뒤의 맥박을 재요.</li><li><b>04 탐구 질문</b> 간이 실험으로 확인하며 답을 써요.</li></ol>`,
-  keys: '<ul class="tb-list"><li><b>01</b> 1 · 2 · 3 — 심방 수축 · 심실 수축 · 이완 / ‘처음 시점’ 단추에서 화살표 — 심장 돌려 보기 / ‘잘라 보기’에서 ← → — 자르는 깊이 / 단순화 모형의 방에서 Space · Enter — 누르는 동안 수축</li><li><b>02</b> 카드에서 Enter → 화살표 → Enter — 이름 붙이기 / Ctrl+Z — 되돌리기 / 적혈구에서 → — 다음 칸</li><li><b>03</b> Space — 시작 · 두드리기</li></ul>',
+  how: `<ol class="tb-list"><li><b>01 심장</b> 입체 심장을 끌어 돌려 보고, ‘잘라 보기’를 밀어 속을 들여다보세요. ‘박동 보기’를 누르면 저절로 뛰고, ① → ② → ③을 누르면 한 박자씩 뛰어요. ‘허파순환’이나 ‘온몸순환’을 누르면 그 순환에 드는 혈관만 또렷하게 보여요. ‘단순화’ 모형에서는 심방과 심실을 꾹 눌러 한 박자를 만들어요.</li><li><b>02 순환 경로</b> 이름 카드를 붙이고, 적혈구를 끌어 한 바퀴 돌아요. 한 바퀴를 돌면 발표 대본이 열려요. ‘한 순환만 보기’로 허파순환과 온몸순환을 따로 볼 수 있어요. ‘몸속 모형’을 누르면 몸 안의 심장 · ${LUNG} · 혈관을 입체로 돌려 보고, 혈관을 눌러 어떤 자리인지 알아볼 수 있어요.</li><li><b>03 내 맥박</b> 쉴 때와 운동 뒤의 맥박을 재요.</li><li><b>04 탐구 질문</b> 간이 실험으로 확인하며 답을 써요.</li></ol>`,
+  keys: '<ul class="tb-list"><li><b>01</b> 1 · 2 · 3 — 심방 수축 · 심실 수축 · 이완 / ‘처음 시점’ 단추에서 화살표 — 심장 돌려 보기 / ‘잘라 보기’에서 ← → — 자르는 깊이 / 단순화 모형의 방에서 Space · Enter — 누르는 동안 수축</li><li><b>02</b> 카드에서 Enter → 화살표 → Enter — 이름 붙이기 / Ctrl+Z — 되돌리기 / 적혈구에서 → — 다음 칸 / 몸속 모형의 ‘처음 시점’ 단추에서 화살표 — 몸 돌려 보기</li><li><b>03</b> Space — 시작 · 두드리기</li></ul>',
   model: `<ul>${MODEL_LIMITS.map(t => `<li>${t}</li>`).join('')}<li>이 실험실은 건강 상태를 알려 주지 않아요. 맥박 수는 재는 방법을 익히려는 것이에요.</li></ul>`,
-  source: '<p>과학 내용은 2022 개정 중학교 과학 교육과정을 따랐습니다. 일부 그림은 생성형 AI로 만들었습니다. 01의 심장 모형(입체 심장 · 단순화)은 직접 만든 3D 모형입니다. · 만든 곳: 송쌤과학</p>',
+  source: '<p>과학 내용은 2022 개정 중학교 과학 교육과정을 따랐습니다. 일부 그림은 생성형 AI로 만들었습니다. 01의 심장 모형(입체 심장 · 단순화)과 02의 몸속 모형은 직접 만든 3D 모형입니다. · 만든 곳: 송쌤과학</p>',
 };
 
 const theory = () => `
@@ -3369,7 +3863,7 @@ const WORKSHEET = {
 };
 
 /* ───────── 심장과 혈액의 순환(정식판) — 01 심장 · 02 순환 경로 · 03 내 맥박 · 04 탐구 질문 ───────── */
-const APP_VERSION = '3.0';
+const APP_VERSION = '4.0';
 const APP_DATE = '2026-12-24';
 const { $, $$, icon, toast, announce, store, esc, REDUCED } = SS;
 const IC = {
@@ -3463,7 +3957,7 @@ SS.init({
   ],
   help: HELP, theory, onTheoryOpen: fillTheory,
   capture: id => captureInfo(id), learnItems,
-  onScreen: (id, prev) => { if (!ready) return; letGo(); if (prev === 'pulse') b3.halt(); if (prev === 'heart') b1.leave(); if (id === 'quest') quest.render(); if (id === 'heart') b1.enter(); later(coach); },
+  onScreen: (id, prev) => { if (!ready) return; letGo(); if (prev === 'pulse') b3.halt(); if (prev === 'heart') b1.leave(); if (id === 'quest') quest.render(); if (id === 'heart') b1.enter(); if (id === 'loop') b2.enter(); later(coach); },
   onWipe: wipeAll, onKey, onResize: () => { if (ready) layout(); },
 });
 { const v = store.get('s'); if (v) { S = Object.assign(JSON.parse(S0), v); S.loop = Object.assign(JSON.parse(S0).loop, S.loop); } }
@@ -3536,7 +4030,7 @@ const b1 = (() => {
   $('#hHome').onclick = () => { if (H && H.home) H.home(); };
   $('#hHome').addEventListener('keydown', e => { const k = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.07], ArrowDown: [0, 0.07] }[e.key]; if (!k || !H || !H.turn || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); H.turn(k[0], k[1]); });
   $('#hTip').innerHTML = `${icon('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.2c0 3.2-2.2 5.3-5.3 5.3-2.2 0-3.6-.9-4.8-2.6L5.3 13.6a1.4 1.4 0 0 1 2.2-1.7L9 13.5"/>')}<span class="l">빈 곳을 끌면 심장이 돌아가요</span><span class="s">끌어서 돌려 보기</span>`;
-  Heart3D.onLost(() => { tall = null; if (ready) layout(); });
+  Heart3D.onLost(() => { tall = null; b2.lost3d(); if (ready) layout(); });
   function views() { $$('[data-view]').forEach(b => press(b, S.heart.view[b.dataset.view])); st1.svg.classList.toggle('walls', S.heart.view.wall); draw(0); }
   /* ── v3.0 입체 심장: 모형 고르기 · 잘라 보기 · 박동 보기 · 순환 따로 보기 ── */
   const FORCE = /[?&]simple\b/.test(location.search) ? 'simple' : '', model = () => FORCE || (S.heart.model === 'simple' ? 'simple' : 'whole');   // 주소에 ?simple을 붙이면 단순화 모형으로 연다
@@ -3593,7 +4087,7 @@ const b1 = (() => {
     place, step, beat, setAuto, autoUi, hits, m, setCut, setLoop, get auto() { return auto; }, get H() { return H; }, get whole() { return isW(); }, get cut() { return cutV; }, get loopK() { return loopK; },
     /* 입체 심장으로 처음 들어오면 한 번 저절로 뛰게 한다(움직임 줄이기면 하지 않는다) */
     wantWhole: () => Heart3D.ready() && model() === 'whole' && Heart3DW.ready(),
-    enter() { if (isW() && !played && !REDUCED && !auto) { played = true; setAuto('slow'); } },
+    enter() { if (H && H.take) H.take(); if (isW() && !played && !REDUCED && !auto) { played = true; setAuto('slow'); } },
     /* PNG 저장: 3D 캔버스를 그림으로 떠서 SVG 맨 밑에 잠깐 넣는다(껍데기는 SVG만 복제한다) */
     shot() { if (!H || !H.png) return; const im = Scenes.E('image', { class: 'h3-shot', x: 0, y: 0, width: st1.vw, height: st1.vh, preserveAspectRatio: 'none' }); im.setAttribute('href', H.png()); st1.svg.insertBefore(im, st1.svg.firstChild); setTimeout(() => { if (im.parentNode) im.parentNode.removeChild(im); }, 0); }, render() { finds(); views(); autoUi(); modelUi(); setLoop(loopK); sayNow(); },
     leave() { hold.all(); bt = null; if (auto) setAuto(''); }, clear() { setAuto(''); hold.all(); m.rest(); m.state.beats = 0; strip = { a: false, v: false, r: false }; after = 'first'; told = {}; setCut(0, true); setLoop(''); tall = null; if (ready) layout(); this.render(); }, sentence: () => $('#hSay').textContent, get blocked() { return blocked; },
@@ -3613,7 +4107,7 @@ const Lens = (host, side) => {   // 확대 창 하나
   o.set(0); return o;
 };
 const b2 = (() => {
-  let L = null, mode = '', m = LoopModel.create(S.loop), sel = null, msg = '', tT = 0, warned = false, lens = {}, cards = [], shown = '', lapDone = false, auto = false, scale = 1, onlyK = '';
+  let L = null, mode = '', m = LoopModel.create(S.loop), sel = null, msg = '', tT = 0, warned = false, lens = {}, cards = [], shown = '', lapDone = false, auto = false, scale = 1, onlyK = '', view3 = false, was3 = false, zoomOn = false, hlTm = 0, can3 = false, zArm = false, pickOn = false, hidOn = false, hidId = '';
   const ids = LoopModel.SLOTS, say = t => setT($('#lSay'), t), panel = $('#labLoop');
   ['LC', 'BC'].forEach(k => { lens[k] = Lens($('#ln' + k), k); });
   const hits = {}; ids.forEach((id, i) => {
@@ -3632,11 +4126,11 @@ const b2 = (() => {
   const ORDER = ['PV', 'RA', 'BC', 'LV', 'AO', 'LA', 'VC', 'LC', 'RV', 'PA'];   // 쟁반의 차례(경로 순서와 다르게)
   $('#tray').innerHTML = ORDER.map(id => `<button class="card" data-card="${id}">${NM(id)}</button>`).join('');
   $$('#tray .card').forEach(c => cards.push(holdable(Drag.make(c, {
-    label: `이름 카드 ${c.textContent}`, disabled: () => c.classList.contains('used'), history: hist, targets: () => ids.filter(k => !m.state.placed[k]).map(k => hits[k].el),
+    label: `이름 카드 ${c.textContent}`, disabled: () => view3 || c.classList.contains('used'), history: hist, targets: () => ids.filter(k => !m.state.placed[k]).map(k => hits[k].el),
     onMove: i => L.hl(i.overId), onDrop: i => { L.hl(null); return put(i.overId, c.dataset.card); }, onCancel: () => L.hl(null), onRevert: () => L.hl(null),
     onTap: () => { sel = sel === c.dataset.card ? null : c.dataset.card; msg = sel ? `‘${c.textContent}’ 카드를 골랐어요. 알맞은 자리를 눌러 보세요.` : ''; trayUi(); sayNow(); }, describe: () => '',
   }))));
-  const trayUi = () => $$('#tray .card').forEach(c => { const id = c.dataset.card, u = !!m.state.placed[id]; c.classList.toggle('used', u); c.setAttribute('aria-disabled', String(u)); press(c, sel === id); });
+  const trayUi = () => $$('#tray .card').forEach(c => { const id = c.dataset.card, u = !!m.state.placed[id]; c.classList.toggle('used', u); c.setAttribute('aria-disabled', String(u || view3)); press(c, sel === id); });
 
   /* 적혈구 끌기 */
   const hR = st2.hit('적혈구 — 길을 따라 끌기', 'grab', 48), go = v => { tT = Math.max(tT, v); };
@@ -3658,8 +4152,9 @@ const b2 = (() => {
   const cargoN = () => { const id = m.node, f = m.frac, n = id === 'LC' ? BodyFlow.gas('LC', f).blood.o2 : id === 'BC' ? BodyFlow.gas('BC', f).blood.o2 : m.cargo ? 7 : 4; return n >= 7 ? 3 : n >= 6 ? 2 : 1; };
   function curLens() { const v = m.visited.filter(k => lens[k]); return v.length ? v[v.length - 1] : m.tour.find(k => lens[k]); }
   function rideUi(dt = 0) {
-    const on = S.loop.stage !== 'name'; hR.show(on);
-    const id = m.node, p = on ? L.rbc(id, m.frac, cargoN()) : L.rbc(null); if (p) hR.put(+p.x.toFixed(1), +p.y.toFixed(1)); L.now(on ? id : null);
+    const on = S.loop.stage !== 'name';
+    const id = m.node; let p = on ? L.rbc(id, m.frac, cargoN()) : L.rbc(null); if (p && zoomOn && L.settled) { if (!p.off) zArm = true; else if (zArm) setZoom(false); }   /* 크게 보는 동안 적혈구가 가슴 밖으로 나가면 온몸 보기로 따라간다. 처음부터 밖에 있었으면 누른 대로 크게 둔다 */
+    hidUi(on && view3 && zoomOn && !!p && !!p.off && !!L.settled, id); hR.show(on && !(p && p.off)); if (p) hR.put(+p.x.toFixed(1), +p.y.toFixed(1)); L.now(on ? id : null);
     for (const k in lens) { const f = on ? fOf(k) : 0; if (dt || f !== lens[k].f) lens[k].set(f, dt); lens[k].host.classList.toggle('now', on && k === curLens()); }
     const key = [on, m.visited.length, m.state.start, lapDone].join(); if (key !== shown) { shown = key; trail(); sayNow(); hR.el.setAttribute('aria-label', `적혈구 — ${NM(id)}, ${m.cargo ? '산소를 많이 실음' : '산소를 조금 실음'}. 길을 따라 끌기`); }
   }
@@ -3679,15 +4174,17 @@ const b2 = (() => {
   $('#script').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const id = b.dataset.pick, v = b.dataset.v; m.state.script[id] = v; save(); script(); sayNow(); const n = $(`#script [data-pick="${id}"][data-v="${v}"]`); if (n) n.focus({ preventScroll: true }); });
   $('#lSave').onclick = () => { if (m.scriptOk()) $('#screen-loop .save-btn').click(); };
   /* 상태 문장 */
-  function sayNow() {
+  /* 지금 단계의 문장. plain = 몸속 모형의 안내 · 눌러 본 자리 설명을 뺀 문장(저장 그림은 두 고리 그림이라 그쪽 문장을 쓴다) */
+  function sayText(plain) {
     const st = S.loop.stage, T = TEXT.loop;
-    say(st === 'name' ? msg || (m.named ? T.named : m.count() ? `이름 ${m.count()}/10 · ${T.name}` : T.name) : st === 'ride' ? (m.t >= 10 ? T.lap(m.state.start) : `${m.t === 0 ? '출발 — ' : ''}${nodeText(m.node)}`) : m.scriptOk() ? T.done : T.script);
+    return (st === 'name' ? (!plain && msg) || (m.named ? T.named : m.count() ? `이름 ${m.count()}/10 · ${T.name}` : T.name) : st === 'ride' ? (m.t >= 10 ? T.lap(m.state.start) : `${m.t === 0 ? '출발 — ' : ''}${nodeText(m.node)}`) : m.scriptOk() ? T.done : T.script);
   }
+  function sayNow() { say(sayText(false)); }
   const badge = () => SS.tabBadge('loop', m.state.laps ? `한 바퀴 ${m.state.laps}` : m.count() ? `${m.count()}/10` : '');
   function stepsUi() { const o = m.open, d = { name: m.named, ride: m.state.laps > 0, script: m.scriptOk() }; $$('#lSteps button').forEach(b => { const k = b.dataset.stage; b.setAttribute('aria-disabled', String(!o[k])); press(b, k === S.loop.stage); b.classList.toggle('done', d[k]); }); }
   function setStage(k) {
     if (!m.open[k]) { const t = k === 'ride' ? TEXT.loop.lockRide : !m.named ? TEXT.loop.lockRide : TEXT.loop.lockScript; toast(t); announce(t); return; }
-    S.loop.stage = k; sel = null; msg = ''; auto = false; tT = m.t; save(); sync(); if (!wide()) $('#main').scrollTo({ top: 0, behavior: 'instant' }); layout(); if (k === 'ride') later(coach);
+    noteOff(); S.loop.stage = k; sel = null; msg = ''; auto = false; tT = m.t; save(); sync(); if (!wide()) $('#main').scrollTo({ top: 0, behavior: 'instant' }); layout(); if (k === 'ride') later(coach);
   }
   $$('#lSteps button').forEach(b => { b.onclick = () => setStage(b.dataset.stage); });
   $('#lStart').innerHTML = LoopModel.STARTS.map(k => `<option value="${k}">${NM(k)}</option>`).join('');
@@ -3701,27 +4198,61 @@ const b2 = (() => {
     $$('[data-only]').forEach(b => press(b, b.dataset.only === onlyK)); const T = TEXT.loop.only;
     setT($('#lOnlyNote'), !onlyK ? T.both : m.named ? `${onlyK === 'P' ? TERMS.loopP : TERMS.loopS} · ${BodyFlow.path(onlyK === 'P' ? 'RV' : 'LV', onlyK === 'P' ? 'LA' : 'RA').map(NM).join(' → ')}` : T[onlyK]);
   }
-  function setOnly(k) { onlyK = k === 'P' || k === 'S' ? k : ''; if (L) L.only(onlyK); onlyUi(); }
+  function setOnly(k) { onlyK = k === 'P' || k === 'S' ? k : ''; if (L) L.only(onlyK); onlyUi(); if (view3) setZoom(onlyK === 'P'); }   /* 몸속 모형: 허파순환은 가슴 안의 짧은 길이라 크게 본다 */
   $$('[data-only]').forEach(b => { b.onclick = () => setOnly(b.dataset.only); });
+  /* ── v4.0 몸속 모형: 보기 전환 · 가슴 크게 보기 · 처음 시점 · 혈관 눌러 보기 ── */
+  const spot3 = (e, x, y) => { e.style.left = (x / st2.vw * 100).toFixed(2) + '%'; e.style.top = (y / st2.vh * 100).toFixed(2) + '%'; };
+  function setZoom(on) { zoomOn = !!on; zArm = false; if (L && L.zoom) L.zoom(zoomOn); press($('#lZoom'), zoomOn); }
+  /* 장면 안 쪽지: 눌러 본 자리의 설명, 또는 크게 보는 동안 적혈구가 가슴 밖에 있다는 알림. 저장 단추에 닿으면 폭을 줄인다 */
+  function note3(t) {
+    const e = $('#lSpot'); e.hidden = !t; if (!t) return; setT(e, t); $('#lTip').classList.add('gone'); e.style.maxWidth = e.dataset.mw || '';
+    const sb = $('#screen-loop .stage-wrap .save-btn'), a = e.getBoundingClientRect(), b = sb ? sb.getBoundingClientRect() : null; if (b && b.width && b.top < a.bottom && b.bottom > a.top && b.left < a.right && b.right > a.left) e.style.maxWidth = Math.max(140, b.left - a.left - 8) + 'px';
+  }
+  function hidUi(h, id) { if (h === hidOn && (!h || id === hidId)) return; hidOn = h; hidId = id; if (pickOn) return; const t = h ? TEXT.loop.body.away(NM(id)) : ''; note3(t); if (t) announce(t); }
+  function pickEnd() { clearTimeout(hlTm); if (!pickOn) return; pickOn = false; if (L && L.body) L.hl(null); note3(hidOn ? TEXT.loop.body.away(NM(hidId)) : ''); if (S.loop.stage !== 'name') sayNow(); }
+  function noteOff() { clearTimeout(hlTm); pickOn = false; hidOn = false; hidId = ''; if (L && L.body) L.hl(null); note3(''); }
+  function pick3(id, br) {
+    clearTimeout(hlTm); if (!L || !L.body) return; if (!id) { pickEnd(); return; }
+    L.hl(id); pickOn = true; const t = br && BRANCH_TEXT[id] ? BRANCH_TEXT[id][m.state.placed[id] ? 0 : 1] : spot(id); note3(t);
+    if (S.loop.stage === 'name') { msg = t; sayNow(); } else say(t); hlTm = setTimeout(pickEnd, 5000);   /* 읽을 틈을 준 뒤 강조와 쪽지를 거두고, 한 바퀴 단계면 제 문장으로 돌아간다 */
+  }
+  function bodyUi() {
+    $('#lView').hidden = !can3; $$('[data-lview]').forEach(b => press(b, (b.dataset.lview === 'body') === view3)); panel.dataset.scene = view3 ? 'body' : 'map';   /* data-view는 01의 보기 단추가 쓴다 */
+    ['#lZoom', '#lHome', '#lTip'].forEach(q => { $(q).hidden = !view3; }); if (!view3) $('#lSpot').hidden = true; press($('#lZoom'), zoomOn);
+    const nt = $('#lBodyNote'); nt.hidden = !(view3 && S.loop.stage === 'name' && !m.named); nt.firstElementChild.textContent = TEXT.loop.body.cards;
+  }
+  function setView(v) {
+    const on = v === 'body' && can3 && Body3D.ready(); if (on === view3) return; noteOff(); view3 = on; sel = null;
+    zoomOn = on && onlyK === 'P'; zArm = false; msg = on ? TEXT.loop.body.hello(m.named) : '';
+    layout(); if (on && S.loop.stage !== 'name') say(TEXT.loop.body.hello(true)); if (!wide()) $('#main').scrollTo({ top: 0, behavior: 'instant' });
+  }
+  can3 = typeof Body3D !== 'undefined' && Body3D.ready(); $('#stLoop').append($('#lTip'), $('#lSpot'), $('#lZoom'), $('#lHome'));   /* 장면 상자 안에 둔다 — 자리를 장면 단위로 잡으려고(좁은 화면에서는 바깥 상자가 장면보다 넓다) */
+  $$('[data-lview]').forEach(b => { b.onclick = () => setView(b.dataset.lview); }); $('#lBack').onclick = () => setView('map'); $('#lZoom').onclick = () => setZoom(!zoomOn);
+  $('#lHome').innerHTML = icon('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4.2h4.2"/>'); $('#lHome').setAttribute('aria-label', '처음 시점으로 (화살표 키로 돌려 보기)'); $('#lHome').title = '처음 시점으로';
+  $('#lHome').onclick = () => { if (L && L.home) L.home(); };
+  $('#lHome').addEventListener('keydown', e => { const k = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.07], ArrowDown: [0, 0.07] }[e.key]; if (!k || !L || !L.turn || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); L.turn(k[0], k[1]); });
+  $('#lTip').innerHTML = `${icon('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.2c0 3.2-2.2 5.3-5.3 5.3-2.2 0-3.6-.9-4.8-2.6L5.3 13.6a1.4 1.4 0 0 1 2.2-1.7L9 13.5"/>')}<span class="l">${TEXT.loop.body.tip}</span><span class="s">${TEXT.loop.body.tipS}</span>`;
   function sync() {
     Object.assign(S.loop, m.state); const st = S.loop.stage; panel.dataset.stage = st; $('#lStart').value = m.state.start;
-    ids.forEach((id, i) => { const on = !!m.state.placed[id]; L.name(id, on ? NM(id) : '', on); hits[id].show(st === 'name'); hits[id].el.setAttribute('aria-label', on ? `${NM(id)} — 붙인 이름` : `빈 자리 ${i + 1} — ${SPOT_TEXT[id]}`); });
-    trayUi(); setT($('#lCount'), `이름 ${m.count()}/10`); stepsUi(); badge(); script(); shown = ''; rideUi(); sayNow(); onlyUi(); save();
+    ids.forEach((id, i) => { const on = !!m.state.placed[id]; L.name(id, on ? NM(id) : '', on); hits[id].show(st === 'name' && !view3); hits[id].el.setAttribute('aria-label', on ? `${NM(id)} — 붙인 이름` : `빈 자리 ${i + 1} — ${SPOT_TEXT[id]}`); });
+    trayUi(); setT($('#lCount'), `이름 ${m.count()}/10`); stepsUi(); badge(); script(); shown = ''; rideUi(); sayNow(); onlyUi(); bodyUi(); save();
   }
   const pct = (e, x, y, w, h, vw, vh) => { e.style.cssText = x == null ? '' : `left:${x / vw * 100}%;top:${y / vh * 100}%;width:${w / vw * 100}%;${h ? `height:${h / vh * 100}%` : ''}`; };
   function place(k) {
-    if (k !== mode) {
-      mode = k; st2.clear(); const o = k === 'wide' ? { x: 292, y: 13, unit: 1.024 } : k === 'mid' ? { x: 326, y: 10 } : { x: 0, y: 3 };
-      L = Scenes.loop(st2.svg, st2.px, Object.assign({ names: true, spread: k !== 'wide' }, o)); const s = o.unit || 1;
-      ids.forEach(id => { const [x, y] = L.at(...Scenes.SLOT[id]); if (!['RA', 'LA', 'RV', 'LV'].includes(id)) hits[id].put(x, y, (id === 'LC' || id === 'BC' ? 126 : 66) * s, 40); });
+    if (k !== mode || view3 !== was3) {
+      mode = k; was3 = view3; if (L && L.drop) L.drop(); st2.clear(); const o = k === 'wide' ? { x: 292, y: 13, unit: 1.024 } : k === 'mid' ? { x: 326, y: 10, padL: 18 } : { x: 0, y: 3 };   /* padL: 가운데 배치에서는 확대 창이 상자 왼쪽 끝을 14만큼 덮는다 — 이름표를 그만큼 안으로 */
+      L = view3 ? Body3D.mount(st2, Object.assign({ names: true, onPick: pick3, onView: () => { if (S.loop.stage !== 'name') rideUi(); }, onUser: () => $('#lTip').classList.add('gone') }, o))
+        : Scenes.loop(st2.svg, st2.px, Object.assign({ names: true, spread: k !== 'wide' }, o)); const s = o.unit || 1;
+      if (!view3) ids.forEach(id => { const [x, y] = L.at(...Scenes.SLOT[id]); if (!['RA', 'LA', 'RV', 'LV'].includes(id)) hits[id].put(x, y, (id === 'LC' || id === 'BC' ? 126 : 66) * s, 40); });
       const [a, b, t] = k === 'wide' ? [[4, 8, 284, 246], [4, 366, 284, 246], [720, 62, 200]] : k === 'mid' ? [[4, 8, 336, 282], [4, 8, 336, 282], [4, 306, 336]] : [[], [], []], V = k === 'wide' ? [1000, 620] : [760, 600];
       pct($('#lnLC'), ...a, ...(a.length ? V : [])); pct($('#lnBC'), ...b, ...(b.length ? V : [])); pct($('#trail'), ...t, ...(t.length ? [null, ...V] : [])); panel.dataset.mode = k; scale = s; if (k === 'wide') Scenes.legend(st2.svg, st2.px, 720, 520, TERMS, { note: TEXT.colorNote2 });
-      { const bx = $('#lOnlyBox'), w = k === 'wide', to = w ? $('#stLoop').parentElement : $('#loopPanel'); if (bx.parentElement !== to) to.insertBefore(bx, w ? $('#trail').nextSibling : to.firstChild); pct(bx, ...(w ? [4, 257, 284, 106, ...V] : [])); bx.classList.toggle('on-stage', w); }   // 넓은 화면: 두 확대 창 사이 · 그 밖: 패널 맨 위
-      L.only(onlyK);
+      { const bx = $('#lOnlyBox'), w = k === 'wide', to = w ? $('#stLoop').parentElement : $('#loopPanel'); if (bx.parentElement !== to) to.insertBefore(bx, w ? $('#trail').nextSibling : $('#lView').nextSibling); pct(bx, ...(w ? [4, 257, 284, 106, ...V] : [])); bx.classList.toggle('on-stage', w); }   // 넓은 화면: 두 확대 창 사이 · 그 밖: 패널 맨 위
+      st2.svg.setAttribute('aria-label', view3 ? TEXT.loop.body.alt : `${LUNG}와 심장과 온몸을 잇는 두 고리`); L.only(onlyK);
+      if (view3) { const x0 = o.x || 0, y0 = o.y || 0; L.zoom(zoomOn); spot3($('#lZoom'), x0 + 6, y0 + 580 * s - 4); spot3($('#lHome'), x0 + 400 * s - 6, y0 + 580 * s - 4); spot3($('#lTip'), x0 + 200 * s, y0 + 5); const sp = $('#lSpot'), pl = o.padL || 6; noteOff(); spot3(sp, x0 + pl, y0 + 4); sp.dataset.mw = sp.style.maxWidth = ((400 * s - pl - 6) / st2.vw * 100).toFixed(2) + '%'; }
       sync();
     }
     /* 방 네 자리: 그림이 작아져도 44px끼리 겹치지 않게 벌린다 */
-    { const by = L.at(0, 312)[1], mid = L.at(199, 0)[0], d = Math.max(mode === 'wide' ? 52 * scale : 62 * scale, 52 / st2.ppu), da = Math.max(79 * scale, 52 / st2.ppu); L.spread(d / scale, da / scale); [['RV', -d, 1], ['LV', d, 1], ['RA', -da, -1], ['LA', da, -1]].forEach(([id, q, a]) => hits[id].put(mid + q / 2, by + a * 0.5 / st2.ppu, 46 * scale, 44, a));
+    if (!view3) { const by = L.at(0, 312)[1], mid = L.at(199, 0)[0], d = Math.max(mode === 'wide' ? 52 * scale : 62 * scale, 52 / st2.ppu), da = Math.max(79 * scale, 52 / st2.ppu); L.spread(d / scale, da / scale); [['RV', -d, 1], ['LV', d, 1], ['RA', -da, -1], ['LA', da, -1]].forEach(([id, q, a]) => hits[id].put(mid + q / 2, by + a * 0.5 / st2.ppu, 46 * scale, 44, a));
       /* 위아래 끝 자리는 장면 밖으로 잘리지 않게 44px을 안쪽으로 */
       const h = 23 / st2.ppu; ['LC', 'BC'].forEach(id => { const [x, y] = L.at(...Scenes.SLOT[id]); hits[id].put(x, clamp(y, h, st2.vh - h), 126 * scale, 40); }); }
     rideUi();
@@ -3733,8 +4264,10 @@ const b2 = (() => {
     L.flow(dt);
   }
   return {
-    place, step, sync, undo, hR, hits, get L() { return L; }, get m() { return m; }, badge, setStage, script, setOnly, get onlyK() { return onlyK; },
-    clear() { m = LoopModel.create(); S.loop.stage = 'name'; hist.clear(); warned = false; tT = 0; lapDone = false; msg = ''; setOnly(''); sync(); },
+    place, step, sync, undo, hR, hits, setView, setZoom, sayText, get view3() { return view3; }, get zoomOn() { return zoomOn; },
+    enter() { if (view3 && L && L.take) { L.take(); L.redraw(); } }, lost3d() { noteOff(); can3 = false; view3 = false; zoomOn = false; bodyUi(); },   /* 캔버스는 01과 함께 쓴다 */
+    get L() { return L; }, get m() { return m; }, badge, setStage, script, setOnly, get onlyK() { return onlyK; },
+    clear() { m = LoopModel.create(); S.loop.stage = 'name'; hist.clear(); warned = false; tT = 0; lapDone = false; msg = ''; noteOff(); setOnly(''); sync(); },
   };
 })();
 
@@ -3966,7 +4499,7 @@ function exportLoop() {
 }
 function captureInfo(id) {
   if (id === 'heart') { b1.shot(); const d = b1.m.derive(), v = S.heart.view; return { svg: st1.svg, title: '심장의 한 박자', cond: `${b1.auto ? '저절로 뛰는 중' : d.phase} · 심방–심실 사이 판막 ${d.av === 'open' ? '열림' : '닫힘'} · 동맥 쪽 판막 ${d.art === 'open' ? '열림' : '닫힘'}${v.color ? ' · 구분 색 표시' : ''}`, state: S.heart.beats ? `한 박자 완성 ${S.heart.beats}번` : '한 박자를 만드는 중', flashEl: st1.host }; }
-  if (id === 'loop') { const m = b2.m, e = exportLoop(); return { svg: e.svg, viewBox: e.viewBox, title: '혈액의 순환 경로', cond: `출발 ${NM(m.state.start)} · 이름 ${m.count()}/10${m.state.laps ? ` · 한 바퀴 ${m.state.laps}번` : ''}`, state: $('#lSay').textContent, flashEl: st2.host }; }
+  if (id === 'loop') { const m = b2.m, e = exportLoop(); return { svg: e.svg, viewBox: e.viewBox, title: '혈액의 순환 경로', cond: `출발 ${NM(m.state.start)} · 이름 ${m.count()}/10${m.state.laps ? ` · 한 바퀴 ${m.state.laps}번` : ''}`, state: b2.view3 ? b2.sayText(true) : $('#lSay').textContent, flashEl: st2.host }; }
   if (id === 'pulse') { const l = ['rest', 'active'].map(b3.line).filter(Boolean); return { svg: st3.svg, title: '내 맥박', cond: l.join(' / ') || '아직 재지 않음', state: S.pulse.rest && S.pulse.active ? `운동 뒤 − 쉴 때 = ${S.pulse.active.bpm - S.pulse.rest.bpm}회/분` : TEXT.pulse.what, flashEl: st3.host }; }
   return null;
 }
@@ -3989,7 +4522,7 @@ SS.loop(dt => { const s = SS.screen(); if (s === 'heart') b1.step(dt); else if (
 
 /* 검증 훅 — 읽기용(실제 입력 검증을 대신하지 않음) */
 window.HeartLab = {
-  state: () => ({ screen: SS.screen(), heart: b1.m.derive(), auto: b1.auto, model: b1.whole ? 'whole' : 'simple', cut: b1.cut, loopK: b1.loopK, only: b2.onlyK, flow: b2.L ? [b2.L.flowN, +b2.L.flowT.toFixed(4)] : null, view3d: b1.H && b1.H.is3d ? b1.H.view : null, S: JSON.parse(JSON.stringify(S)), t: b2.m.t, node: b2.m.node, visited: b2.m.visited, cargo: b2.m.cargo, count: b2.m.count(), run: !!b3.run }),
+  state: () => ({ screen: SS.screen(), heart: b1.m.derive(), auto: b1.auto, model: b1.whole ? 'whole' : 'simple', cut: b1.cut, loopK: b1.loopK, only: b2.onlyK, body: b2.L && b2.L.body ? b2.L.view : null, flow: b2.L ? [b2.L.flowN, +b2.L.flowT.toFixed(4)] : null, view3d: b1.H && b1.H.is3d ? b1.H.view : null, S: JSON.parse(JSON.stringify(S)), t: b2.m.t, node: b2.m.node, visited: b2.m.visited, cargo: b2.m.cargo, count: b2.m.count(), run: !!b3.run }),
   pathPoint(t) { const m = b2.m, i = Math.min(9, Math.floor(t)), q = b2.L.pos(m.tour[i], t - i), [x, y] = b2.L.at(q.x, q.y), r = st2.svg.getBoundingClientRect(); return [r.left + x / st2.vw * r.width, r.top + y / st2.vh * r.height]; },
 };
 
