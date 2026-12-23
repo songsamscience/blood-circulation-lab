@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="2.0">
+<meta name="version" content="3.0">
 <meta name="description" content="심방과 심실을 눌러 판막이 열리고 닫히는 한 박자를 만들고, 적혈구를 끌어 허파순환과 온몸순환을 한 바퀴 돌아 보는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 심장과 혈액의 순환">
 <meta property="og:description" content="내 손으로 심장을 한 박자 뛰게 하고, 적혈구와 함께 두 고리를 돌아요.">
@@ -515,6 +515,17 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 }
 :root[data-theme="dark"]{ --sd-enzyme:#7ED6B2; --sd-chip-line:rgba(255,255,255,.38); }
 
+/* ── 6-1 추가(v1.1): 스포이트를 쥔 손 · 끌기 안내 화살표 (dropper-hand.js, 2026-12-24). 6-2 · 6-3이 이어 쓴다 ── */
+.dh-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:hidden}
+.dh-hand,.dh-drop,.dh-in{pointer-events:none}
+.dh-drop{stroke:#22303C;stroke-opacity:.45;stroke-width:1}
+.dh-arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dh-arrow .halo{stroke:#fff;stroke-opacity:.85;stroke-width:6}
+.dh-arrow .line{stroke:#0F4C8A;stroke-width:3;stroke-dasharray:7 7;animation:dhFlow 1s linear 5}
+.dh-arrow .head{fill:#0F4C8A;stroke:#fff;stroke-opacity:.85;stroke-width:1.5}
+@keyframes dhFlow{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.dh-arrow .line{animation:none}}
+
 /* 심장과 혈액의 순환(정식판) — 장면 색은 unit6.css 「6-4 추가」, 여기에는 배치와 실험실 규칙만 */
 :root[data-theme="dark"]{--accent:#F28B74;--accent-strong:#FFB3A1;--accent-soft:#3A221F;--on-accent:#1C0B07;--focus:#FFB3A1;--halo:#0e1a27}
 :root[data-theme="light"]{--accent:#C23B22;--accent-strong:#9C2D18;--accent-soft:#FAE3DD;--on-accent:#ffffff;--focus:#9C2D18;--halo:#f5f8fa}
@@ -710,6 +721,38 @@ body.one .stage.h3{touch-action:pan-y}
 .v3-tip svg.ic{width:16px;height:16px;flex:none}.v3-tip .s{display:none}.v3-tip{transition:opacity .4s}.v3-tip.gone{opacity:0}
 .tall .v3-tip{left:6px;top:14px;transform:none}.tall .v3-tip .l{display:none}.tall .v3-tip .s{display:inline}
 .v3-home[hidden],.v3-tip[hidden]{display:none}
+/* ── v3.0 입체 심장: 모형 고르기 · 잘라 보기 · 박동 보기 · 순환 따로 보기 ── */
+.seg.mdl{display:grid;grid-template-columns:1fr 1fr}.seg.mdl[hidden]{display:none}
+.seg.lp3{display:grid;grid-template-columns:repeat(3,1fr)}.seg.lp3 button{padding:0 4px}
+#labHeart:not([data-model="whole"]) .only-w{display:none}
+#labHeart[data-model="whole"] [data-view="flow"],#labHeart[data-model="whole"] [data-view="wall"]{display:none}
+.v3-cut{position:absolute;left:2.6%;bottom:3.2%;z-index:3;width:clamp(150px,21%,224px);display:grid;gap:2px;padding:8px 10px 10px;border:1px solid var(--line-1);border-radius:var(--r-2);background:color-mix(in oklab,var(--surface-1) 90%,transparent)}
+.v3-cut[hidden]{display:none}
+.v3-cut-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:800 13.5px/1.3 var(--font-ui);color:var(--text-1)}
+.v3-cut-h output{font-weight:700;font-size:12.5px;color:var(--accent-strong);white-space:nowrap}
+.v3-cut input[type="range"]{accent-color:var(--accent);touch-action:pan-y}
+@supports selector(:has(a)){.v3-cut input[type="range"]:focus-visible{outline:none}.v3-cut:has(input[type="range"]:focus-visible){outline:2px solid var(--accent);outline-offset:1px}}
+.v3-cut-t{display:flex;justify-content:space-between;margin-top:-9px;font:600 12px/1.2 var(--font-ui);color:var(--text-2);pointer-events:none}
+.v3-play{margin-top:8px;min-height:44px}.v3-play[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tall .v3-cut{left:6px;right:6px;bottom:2px;width:auto;grid-template-columns:auto 1fr;grid-template-areas:"p h" "p r";gap:0 10px;padding:2px 6px 0;border:0;background:none}
+.tall .v3-cut-h{grid-area:h}.tall .v3-cut input[type="range"]{grid-area:r}.tall .v3-cut-t{display:none}
+.tall .v3-play{grid-area:p;margin:0;align-self:end;min-width:44px;padding:0 10px}.tall .v3-play span{display:none}
+.stage-wrap.cut-below{margin-bottom:74px}
+.v3-cut.below{top:100%;bottom:auto;left:50%;translate:-50% 0;width:min(100%,440px);margin-top:4px;grid-template-columns:auto 1fr;grid-template-areas:"p h" "p r";gap:0 10px;padding:4px 8px 2px}
+.v3-cut.below .v3-cut-h{grid-area:h}.v3-cut.below input[type="range"]{grid-area:r}.v3-cut.below .v3-cut-t{display:none}.v3-cut.below .v3-play{grid-area:p;margin:0;align-self:end}
+/* ── v3.0 02 한 순환만 보기 ── */
+.vl-d{fill:none;stroke:var(--stage);stroke-linecap:butt;stroke-linejoin:round}.vl-g{opacity:0;pointer-events:none;transition:opacity .2s}.vl-g.on{opacity:.82}
+.lp .dim{opacity:.2;filter:grayscale(1)}.lp .tb.faint.dim{opacity:.12}.lp image.dim{opacity:.3}
+.lp .flow{pointer-events:none}
+.only-box{display:grid;gap:4px;align-content:center;min-width:0}
+.only-box h3{font:800 13.5px/1.3 var(--font-ui);margin:0}
+.only-box .fine{font-size:12.5px;line-height:1.4;min-height:35px}
+.only-box.on-stage{position:absolute;z-index:2}
+body.one .only-box .fine{min-height:18px}
+body.one .only-box h3,[data-mode="mid"] .only-box h3{display:none}
+.tight .only-box h3{display:none}.tight .only-box .fine{min-height:0}
+#hLoopNote{min-height:18px;font-size:12.5px;line-height:1.45;margin-top:4px;letter-spacing:-.01em}
+html,body{overscroll-behavior-x:none}
 
 </style>
 </head>
@@ -743,13 +786,15 @@ body.one .stage.h3{touch-action:pan-y}
   <div class="lab" id="labHeart">
     <section class="stage-col" aria-labelledby="capHeart">
       <h2 class="sr-only" id="capHeart">실험 장면 — 심방과 심실을 눌러 심장을 한 박자씩 뛰게 하는 곳</h2>
-      <div class="stage-wrap" id="wrapHeart"><div class="stage" id="stHeart"></div><p class="v3-tip" id="hTip" hidden></p><button class="v3-home" id="hHome" hidden></button><button class="save-btn" aria-label="실험 결과를 PNG 이미지로 저장 (C)" title="실험 결과를 PNG 이미지로 저장 (C)"></button></div>
+      <div class="stage-wrap" id="wrapHeart"><div class="stage" id="stHeart"></div><p class="v3-tip" id="hTip" hidden></p><button class="v3-home" id="hHome" hidden></button><div class="v3-cut" id="hCut" hidden><div class="v3-cut-h"><label for="hCutR">잘라 보기</label><output id="hCutV" for="hCutR">통째</output></div><input type="range" id="hCutR" min="0" max="100" step="1" value="0"><div class="v3-cut-t" aria-hidden="true"><span>통째</span><span>가운데 단면</span></div><button class="btn v3-play" id="hPlay" aria-pressed="false"></button></div><button class="save-btn" aria-label="실험 결과를 PNG 이미지로 저장 (C)" title="실험 결과를 PNG 이미지로 저장 (C)"></button></div>
     </section>
     <section class="panel" aria-label="박자와 보기">
+      <div class="seg mdl" id="hModel" role="group" aria-label="모형 고르기" hidden><button data-model="whole" aria-pressed="true">입체 심장</button><button data-model="simple" aria-pressed="false">단순화</button></div>
       <div class="p-sec beats"><div class="beat" role="group" aria-label="한 박자 차례"><button data-beat="a"><b>①</b> 심방 수축</button><button data-beat="v"><b>②</b> 심실 수축</button><button data-beat="r"><b>③</b> 이완</button></div>
         <div class="p-head"><p class="fine" id="hBeats"></p><button class="linkbtn" id="hReset"></button></div></div>
       <p class="say" id="hSay" aria-live="polite"></p>
       <div class="tg4" role="group" aria-label="보기"><button class="btn tg" data-view="label" aria-pressed="true">이름표</button><button class="btn tg" data-view="flow" aria-pressed="false">혈액의 방향</button><button class="btn tg" data-view="color" aria-pressed="true">구분 색</button><button class="btn tg" data-view="wall" aria-pressed="false">벽 두께</button></div>
+      <div class="p-sec only-w"><div class="seg lp3" id="hLoop" role="group" aria-label="순환 따로 보기"><button data-loop="" aria-pressed="true">두 순환</button><button data-loop="P" aria-pressed="false">허파순환</button><button data-loop="S" aria-pressed="false">온몸순환</button></div><p class="fine" id="hLoopNote"></p></div>
       <div class="p-sec"><h3>저절로 뛰게 하기</h3><div class="auto" role="group" aria-label="자동 박동"><div class="seg" id="hAuto"><button data-auto="" aria-pressed="true">멈춤</button><button data-auto="slow" aria-pressed="false">천천히</button><button data-auto="rest" aria-pressed="false">쉴 때</button><button data-auto="active" aria-pressed="false">운동 뒤</button></div></div><p class="fine" id="hAutoNote"></p></div>
       <div class="p-sec"><h3>찾아보기 <span class="num" id="hFound"></span></h3><ol class="finds" id="hFinds" role="list"></ol></div>
     </section>
@@ -764,6 +809,7 @@ body.one .stage.h3{touch-action:pan-y}
       <div class="stage-wrap"><div class="stage" id="stLoop"></div>
         <div class="lens" id="lnLC"></div><div class="lens" id="lnBC"></div>
         <div class="trail" id="trail"></div>
+        <div class="only-box" id="lOnlyBox"><h3 id="lOnlyT">한 순환만 보기</h3><div class="seg lp3" id="lOnly" role="group" aria-labelledby="lOnlyT"><button data-only="" aria-pressed="true">두 순환</button><button data-only="P" aria-pressed="false">허파순환</button><button data-only="S" aria-pressed="false">온몸순환</button></div><p class="fine" id="lOnlyNote" aria-live="polite"></p></div>
         <button class="save-btn" aria-label="실험 결과를 PNG 이미지로 저장 (C)" title="실험 결과를 PNG 이미지로 저장 (C)"></button></div>
     </section>
     <section class="panel" id="loopPanel" aria-label="이름 카드와 한 바퀴">
@@ -2181,11 +2227,13 @@ const Scenes = (() => {
     g.setAttribute('transform', `translate(${N1(o.x || 0)} ${N1(o.y || 0)}) scale(${S / 1000})`);
     const at = (x, y) => [N1((o.x || 0) + x * S), N1((o.y || 0) + y * S)], hs = o.hs || 1.6, st = stripes(svg, 26, 7);
     img('heart-section', g, 0, 0, 1000, 1000);
-    const gb = G(g, 'bands'), gm = G(g), rooms = {}, side = k => left || !['svc', 'ivc', 'pa', 'paL', 'paR', 'avR'].includes(k);
+    const gb = G(g, 'bands'), gd = G(g, 'veil'), vg = { sys: G(gd, 'vl-g'), pul: G(gd, 'vl-g') }, VSYS = ['svc', 'ivc', 'ao', 'arch', 'aoB'], vgrp = k => VSYS.indexOf(k) >= 0 ? 'sys' : k[0] === 'p' ? 'pul' : '', gm = G(g), rooms = {}, side = k => left || !['svc', 'ivc', 'pa', 'paL', 'paR', 'avR'].includes(k);
     BANDS.forEach(([k, kind, l, w]) => {
       if (!side(k)) return; const d = track(l).d, sw = N1(K(w) * 0.6);
       E('path', { d, class: 'bd ' + kind, 'stroke-width': sw, 'data-t': k }, gb); if (kind === 'poor') { const e = E('path', { d, class: 'bd-s', 'stroke-width': sw }, gb); e.setAttribute('stroke', st); }
+      E('path', { d, class: 'vl-d', 'stroke-width': N1(K(w) * 1.16) }, vg[vgrp(k)]);   // 02 「한 순환만 보기」: 다른 순환의 혈관을 바탕색으로 덮어 옅게 한다(띠와 같이 앞을 지나는 관 자리는 끊겨 있다). 순환마다 한 묶음이라 겹친 곳이 더 짙어지지 않는다
     });
+    [578.5, 647, 715.5].forEach(x => E('path', { d: `M${x} 64V150`, class: 'vl-d', 'stroke-width': 50 }, vg.sys));   // 대동맥 활 위의 세 가지(그림에서 잰 자리)
     only.forEach(id => {
       const q = G(gm, 'room'), kind = rich(id) ? 'rich' : 'poor';
       rooms[id] = { q, wall: P(q, room(id, 0), 'mus'), hole: P(q, room(id, 0), 'hol'), blood: P(q, '', 'bl ' + kind), str: kind === 'poor' ? P(q, '', 'bl-s') : null, hl: P(q, room(id, 0), 'rm-hl'), c: 0, f: isV(id) ? 2 / 3 : 1 };
@@ -2220,7 +2268,8 @@ const Scenes = (() => {
       row.forEach(([, w, n], i) => { const [ax, ay] = w.outer.map(K), [cx, cy] = w.inner.map(K), L = Math.hypot(cx - ax, cy - ay), nx = -(cy - ay) / L * 10, ny = (cx - ax) / L * 10, cap = (x, y) => `M${N1(x - nx)} ${N1(y - ny)}L${N1(x + nx)} ${N1(y + ny)}`, d = `M${ax} ${ay}L${cx} ${cy}${cap(ax, ay)}${cap(cx, cy)}`; P(gw, d, 'ruler-o'); P(gw, d, 'ruler'); const Y = by + i * o.wall[3] + (i && two ? two + 8 : 0); if (two && !i) label(px, wall, bx, Y + 14 + two, '가장 두꺼움', 'soft'); label(px, wall, bx, Y, n, 'soft'); E('rect', { x: bx, y: Y + 6, width: N1(bw * len(w) / mx), height: 9, rx: 2, class: 'wbar' }, wall); });
     }
     let short = false, mode = 'rest', mt = 1, cur = [], key = '';
-    function setMoves(m) { mode = m; mt = SS.REDUCED ? 1 : 0; heads.textContent = ''; cur = MOVES[m].filter(q => side(q[1])).map(q => ({ g: head(heads, q[0]), T: TR[q[1]], a: q[2], b: q[3], k: q[1] })); moveHeads(); }
+    let dimW = ''; const dimHeads = () => cur.forEach(q => q.g.classList.toggle('dim', !!dimW && vgrp(q.k) === dimW));
+    function setMoves(m) { mode = m; mt = SS.REDUCED ? 1 : 0; heads.textContent = ''; cur = MOVES[m].filter(q => side(q[1])).map(q => ({ g: head(heads, q[0]), T: TR[q[1]], a: q[2], b: q[3], k: q[1] })); dimHeads(); moveHeads(); }
     function moveHeads() {
       const e = 1 - Math.pow(1 - mt, 2);
       cur.forEach(q => { const p = q.T.at(q.T.L * lerp(q.a, q.b, e)); if (q.b < q.a) { p.tx = -p.tx; p.ty = -p.ty; } const hid = (q.k === 'paL' && p.x > 246 && p.x < 351) || (q.k === 'ao' && p.y < 340) || (q.k === 'arch' && p.y > 246); show(q.g, !hid); if (!hid) putHead(q.g, p, hs); });
@@ -2244,7 +2293,7 @@ const Scenes = (() => {
       g.classList.toggle('plain', v.color === false); show(gb, v.color !== false); show(gf, !!v.flow); show(heads, !v.flow && v.heads !== false); show(gl, v.label !== false); if (wall) show(wall, !!v.wall);
     }
     const hl = id => { g.classList.toggle('lit', !!id); only.forEach(k => rooms[k].hl.classList.toggle('on', k === id)); };
-    return { g, set, hl, at, S, short(v) { if (v === short) return; short = v; for (const k in vname) show(vname[k].g, !v); }, box: id => { const b = BOX[id], [x, y] = at((b.x0 + b.x1) / 2000, (b.y0 + b.y1) / 2000); return [x, y, (b.x1 - b.x0) * S / 1000, (b.y1 - b.y0) * S / 1000]; } };
+    return { g, set, hl, at, S, dim(w) { dimW = w === 'sys' || w === 'pul' ? w : ''; vg.sys.classList.toggle('on', dimW === 'sys'); vg.pul.classList.toggle('on', dimW === 'pul'); dimHeads(); }, /* 'sys' = 온몸순환 쪽 혈관(대정맥 · 대동맥)을, 'pul' = 허파순환 쪽 혈관(폐동맥 · 폐정맥)을 옅게 */ short(v) { if (v === short) return; short = v; for (const k in vname) show(vname[k].g, !v); }, box: id => { const b = BOX[id], [x, y] = at((b.x0 + b.x1) / 2000, (b.y0 + b.y1) / 2000); return [x, y, (b.x1 - b.x0) * S / 1000, (b.y1 - b.y0) * S / 1000]; } };
   }
   const REST = () => HeartModel.create().derive();
 
@@ -2260,7 +2309,9 @@ const Scenes = (() => {
   function sideBand(parent, px, cx, y, w) {
     const g = G(parent, 'sband'); E('line', { x1: cx - w / 2, x2: cx + w / 2, y1: y, y2: y, class: 'sb-l' }, g);
     P(g, `M${cx - w / 2 + 9} ${y - 5}L${cx - w / 2} ${y}L${cx - w / 2 + 9} ${y + 5}M${cx + w / 2 - 9} ${y - 5}L${cx + w / 2} ${y}L${cx + w / 2 - 9} ${y + 5}`, 'sb-l');
-    label(px, g, cx - w / 2 - 6, y + 4, '몸의 오른쪽', '', 'end'); label(px, g, cx + w / 2 + 6, y + 4, '몸의 왼쪽'); const m = label(px, g, cx, y + 4, '마주 본 모습', 'soft bandt', 'middle'); return { g, m };
+    const l = label(px, g, cx - w / 2 - 6, y + 4, '몸의 오른쪽', '', 'end'), r = label(px, g, cx + w / 2 + 6, y + 4, '몸의 왼쪽'), m = label(px, g, cx, y + 4, '마주 본 모습', 'soft bandt', 'middle');
+    /* 입체 심장을 돌렸을 때: 뒤에서 보면 좌우가 바뀌고, 옆에서 보면 띠를 감춘다 */
+    return { g, m, face(f) { const b = f === 'back'; show(g, f !== 'side'); l.t.textContent = b ? '몸의 왼쪽' : '몸의 오른쪽'; r.t.textContent = b ? '몸의 오른쪽' : '몸의 왼쪽'; m.t.textContent = b ? '뒤에서 본 모습' : '마주 본 모습'; } };
   }
   /* 범례: 견본 + 이름 */
   function legend(parent, px, x, y, T, o = {}) {
@@ -2309,15 +2360,26 @@ const Scenes = (() => {
       if (kind === 'poor') { const e = P(q, T.d, 'bd-s'); e.setAttribute('stroke-width', w * 0.62); e.setAttribute('stroke', st); }
       for (let s = 30; s < T.L - 12; s += 44) putHead(head(q, kind), T.at(s), 0.42); (parts[k] = parts[k] || []).push(q); return q;
     };
-    img('torso', g, 150, 420, 100, 150, 'lp-torso');
-    const A = ANCHORS.lung.size, lw = 61; img('lung', g, 128, 34, lw, lw * A[1] / A[0]); img('lung', g, 0, 0, lw, lw * A[1] / A[0]).setAttribute('transform', 'translate(272 34) scale(-1 1)');
+    parts.TORSO = [img('torso', g, 150, 420, 100, 150, 'lp-torso')];
+    const A = ANCHORS.lung.size, lw = 61; parts.LUNG = [img('lung', g, 128, 34, lw, lw * A[1] / A[0]), img('lung', g, 0, 0, lw, lw * A[1] / A[0])]; parts.LUNG[1].setAttribute('transform', 'translate(272 34) scale(-1 1)');
     tube('VC', TUBE.VCb, 10, 'poor', 'faint'); tube('PA', TUBE.PAb, 10, 'poor', 'faint'); tube('PA', TUBE.PA, 13, 'poor'); tube('PV', TUBE.PV, 12, 'rich'); tube('AO', TUBE.AO, 14, 'rich'); tube('VC', TUBE.VC, 14, 'poor');
-    P(g, track([[TUBE.PV[4][0], TUBE.PV[4][1]], [302, 290], [pv2[0], pv2[1]]], true).d, 'pv-b');
+    parts.PV.push(P(g, track([[TUBE.PV[4][0], TUBE.PV[4][1]], [302, 290], [pv2[0], pv2[1]]], true).d, 'pv-b'));
     const grad = 'cg' + (++uid) + Math.random().toString(36).slice(2, 6), df = E('defs', {}, g);
     [['LC', 118, 282, 'poor', 'rich'], ['BC', 138, 262, 'poor', 'rich']].forEach(([k, x1, x2, a, b]) => { const l = E('linearGradient', { id: grad + k, gradientUnits: 'userSpaceOnUse', x1, x2, y1: 0, y2: 0 }, df); E('stop', { offset: 0.2, class: 'gs-' + a }, l); E('stop', { offset: 0.8, class: 'gs-' + b }, l); });
     ['LC', 'BC'].forEach(k => { const q = G(g); net(q, NODE[k], k); const e = P(q, NT[k].d, 'cap-m'); e.setAttribute('stroke', `url(#${grad + k})`); [0.18, 0.5, 0.82].forEach(f => putHead(head(q, (k === 'LC') === (f > 0.5) ? 'rich' : 'poor'), NT[k].at(NT[k].L * f), 0.4)); parts[k] = [q]; });
     const H = heart(g, px, { S: HS, x: HX, y: HY, hs: 1.9 }); H.set(REST(), { heads: o.heads !== false });
-    P(g, track(TUBE.AOb, true).d, 'ao-back'); const hl = P(g, '', 'lp-hl');
+    parts.AO.push(P(g, track(TUBE.AOb, true).d, 'ao-back')); const hl = P(g, '', 'lp-hl');
+    /* 한 순환만 보기(v3.0): 다른 순환은 옅게, 고른 순환의 길을 따라 화살촉이 줄지어 되풀이해 흐른다(채운 것 = 산소가 많은 혈액, 모세혈관 가운데에서 바뀐다) */
+    const gf = G(g, 'flow'), CH = { P: ['RV', 'PA', 'LC', 'PV', 'LA'], S: ['LV', 'AO', 'BC', 'VC', 'RA'] }, OF = { P: ['PA', 'LC', 'PV', 'LUNG'], S: ['AO', 'BC', 'VC', 'TORSO'] };
+    let onlyK = '', fl = [], ft = 0, FL = null;
+    function flowPut() {
+      if (!FL) return; const n = fl.length;
+      fl.forEach((h, i) => {
+        const s = ((ft + i / n) % 1) * FL.L, sg = FL.seg.find(q => s <= q.a + q.L) || FL.seg[FL.seg.length - 1], f = Math.min(1, Math.max(0, (s - sg.a) / sg.L)), q = NT[sg.id].at(sg.L * f);
+        const rich = onlyK === 'P' ? (sg.id === 'LC' ? f > 0.5 : sg.id === 'PV' || sg.id === 'LA') : (sg.id === 'BC' ? f < 0.5 : sg.id === 'LV' || sg.id === 'AO'), el = rich ? h.r : h.p;
+        show(h.r, rich); show(h.p, !rich); putHead(el, q, 0.6); attr(el, 'opacity', sg.id === 'AO' && q.x < 290 && q.y > 268 && q.y < 402 && q.x > 250 ? 0.45 : 1);
+      });
+    }
     const pills = {}, gp = G(g.parentNode, 'pills');
     if (o.names) for (const k in SLOT) {
       const q = px.g(gp, ...at(SLOT[k][0] + (o.spread ? { RV: -6, LV: 6 }[k] || 0 : 0), SLOT[k][1]), 'pill'), w = PILL[k], h = w < 50 ? 22 : 25; E('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, class: 'pl-r' }, q.g); const t = E('text', { x: 0, y: 4.4, 'text-anchor': 'middle', class: 'pl-t' }, q.g); pills[k] = { q, t };
@@ -2327,6 +2389,15 @@ const Scenes = (() => {
     const pos = (id, f) => { const q = NT[id].at(NT[id].L * f); return { x: q.x, y: q.y, tx: q.tx, ty: q.ty }; };
     return {
       g, at, heart: H, pos, pills, scale: un,
+      only(k) {
+        onlyK = k === 'P' || k === 'S' ? k : ''; for (const p in parts) parts[p].forEach(q => q.classList.toggle('dim', !!onlyK && OF[onlyK].indexOf(p) < 0));
+        H.dim(onlyK === 'P' ? 'sys' : onlyK === 'S' ? 'pul' : '');   // 심장에 붙은 혈관도 같이 옅게
+        gf.textContent = ''; fl = []; FL = null; if (!onlyK) return;
+        let L = 0; const seg = CH[onlyK].map(id => { const s = { id, a: L, L: NT[id].L }; L += s.L; return s; }); FL = { seg, L };
+        for (let i = 0, n = Math.max(6, Math.round(L / 76)); i < n; i++) fl.push({ r: head(gf, 'rich'), p: head(gf, 'poor') }); flowPut();
+      },
+      flow(dt) { if (!FL || !(dt > 0) || SS.REDUCED) return; ft = (ft + dt * 96 / FL.L) % 1; flowPut(); },
+      get onlyK() { return onlyK; }, get flowN() { return fl.length; }, get flowT() { return ft; },
       name(k, text, on) { const p = pills[k]; if (!p) return; if (p.t.textContent !== text) p.t.textContent = text; p.q.g.classList.toggle('on', !!on); },
       spread(d, da) { [['RV', -d], ['LV', d], ['RA', -da], ['LA', da]].forEach(([k, q]) => { if (pills[k]) px.move(pills[k].q, at(199 + q / 2, 0)[0], pills[k].q.y); }); },   // 심방·심실 이름표 사이
       now(id) { for (const k in pills) pills[k].q.g.classList.toggle('now', k === id); },
@@ -2442,6 +2513,7 @@ const Heart3DGeo = (() => {
   const AXIS = { RA: [[0.318, 0.44], [0.328, 0.5]], LA: [[0.654, 0.44], [0.64, 0.5]], RV: [[0.378, 0.592], [0.4, 0.752]], LV: [[0.5895, 0.585], [0.606, 0.797]] };
   const SHRINK = { RA: 0.42, LA: 0.42, RV: 0.5, LV: 0.6 }, ELL = { RA: 0.3, LA: 0.3, RV: 0.4, LV: 0.5 }, KAP = 0.3, LIFT = 0.36;
   const COL = { cut: [0.812, 0.573, 0.525], lining: [0.612, 0.353, 0.337], outer: [0.775, 0.52, 0.48], tube: [0.922, 0.776, 0.722], tubeIn: [0.80, 0.62, 0.57], lumen: [0.56, 0.38, 0.35], valve: [0.945, 0.851, 0.788] };
+  const COLW = { ven: [0.76, 0.452, 0.418], atr: [0.80, 0.535, 0.50], fat: [0.93, 0.80, 0.66], cor: [0.60, 0.215, 0.225] };   // 통째 심장의 겉: 심실 · 심방 · 고랑
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   /* 깊이 들어갈수록 오므라드는 양: 반지름 R인 둥근 그릇. 그릇 뒤로는 거리처럼 늘어난다 */
@@ -2459,11 +2531,11 @@ const Heart3DGeo = (() => {
   const quad = (m, a, b, c, d) => m.idx.push(a, b, c, a, c, d);
   const pack = m => ({ pos: new Float32Array(m.pos), nor: new Float32Array(m.nor), col: new Float32Array(m.col), aux: new Float32Array(m.aux), idx: new Uint32Array(m.idx), dA: m.dA ? new Float32Array(m.dA) : null, dV: m.dV ? new Float32Array(m.dV) : null });
 
-  function build(HA) {
-    const t0 = Date.now(), TB = HA.tubes;
+  function build(HA, opt) {
+    const t0 = Date.now(), TB = HA.tubes, W = !!(opt && opt.whole);   // W: 통째 심장(v3.0 입체 심장). 기본값은 v2.0의 반쪽 모형 그대로
     /* ── 1. 방 다각형 → 2D 거리 격자 ── */
     const chaikin = P => { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } return o; };
-    const X0 = -3.36, Y0 = -4.98, nx = 110, ny = 112, nz = 41, Z0 = -(nz - 1.5) * H, n2 = nx * ny;
+    const X0 = -3.36, Y0 = -4.98, nx = 110, ny = 112, nz = W ? 83 : 41, Z0 = W ? -41 * H : -(nz - 1.5) * H, n2 = nx * ny;
     const poly = {}, raw = {}, d = {}, wv = {}, Rr = {}, top = {};
     const segD = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = clamp(((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(x - a[0] - vx * t, y - a[1] - vy * t); };
     const polyD = (x, y, P) => { let m = 1e9, ins = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; m = Math.min(m, segD(x, y, a, b)); if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins ? -m : m; };
@@ -2489,7 +2561,7 @@ const Heart3DGeo = (() => {
         if (skip[o2]) { F[o2 + k * n2] = 0.5; continue; }
         let cav = Math.min(bridge.R[o2], bridge.L[o2]) + pb, out = 0;
         for (let r = 0; r < 4; r++) { const id = ROOMS[r], v = d[id][o2], c = v + pc[id], oo = v - wv[id][o2] + po[id]; if (c < cav) cav = c; out = r ? smin(out, oo, 0.35) : oo; }
-        F[o2 + k * n2] = Math.max(out, -cav, z);
+        F[o2 + k * n2] = W ? Math.max(out, -cav) : Math.max(out, -cav, z);
       }
     }
     /* 아무 점에서나 읽기(2D 격자는 쌍선형) */
@@ -2521,12 +2593,12 @@ const Heart3DGeo = (() => {
       if (a !== (F[o + sz] < 0)) emit(cell[o - 1 - sy], cell[o - sy], cell[o], cell[o - 1], 2, a);
     }
     /* ── 4. 박동 변형: 어느 점이든 (심방 변형, 심실 변형) ── */
-    const PORTS = { RA: [[WX(0.2978), WY(0.395), 0.3, 0.75], [WX(0.237), WY(0.502), 0.25, 0.65]], LA: [[WX(0.742), WY(0.4178), 0.18, 0.55], [WX(0.742), WY(0.4822), 0.18, 0.55]] };
+    const PORTS = { RA: [[WX(0.2978), WY(0.395), 0.3, 0.75], [WX(0.237), WY(0.502), 0.25, 0.65]], LA: [[WX(0.742), WY(0.4178), 0.22, 0.6], [WX(0.742), WY(0.4822), 0.22, 0.6]] };
     const AX = {}; ROOMS.forEach(id => { AX[id] = AXIS[id].map(([u, v]) => [WX(u), WY(v)]); });
     function push(id, x, y, z, out) {
       const oi = s2(d[id], x, y) - s2(wv[id], x, y) + puff(z, Rr[id] + WALL[id]); if (oi > 0.6) return 0;
       const fade = 1 - sstep(0.05, 0.6, oi), yT = top[id]; let mask = isV(id) ? sstep(yT - 0.05, yT - 0.85, y) : sstep(yT + 0.02, yT + 0.95, y);
-      if (!isV(id)) for (const [qx, qy, r0, r1] of PORTS[id]) mask *= 0.3 + 0.7 * sstep(r0, r1, Math.hypot(x - qx, y - qy));
+      if (!isV(id)) for (const [qx, qy, r0, r1] of PORTS[id]) mask *= sstep(r0, r1, Math.hypot(x - qx, y - qy));   // 정맥이 들어오는 어귀는 움직이지 않는다(수축할 때 혈관과 방 사이가 벌어지지 않게)
       if (mask <= 0.001) return fade;
       const [a, b] = AX[id], bx = b[0] - a[0], by = b[1] - a[1], t = clamp(((x - a[0]) * bx + (y - a[1]) * by) / (bx * bx + by * by), 0, 1), cx = a[0] + bx * t, cy = a[1] + by * t;
       const rx = x - cx, ry = y - cy, rho = Math.hypot(rx, ry, z); if (rho < 1e-4) return fade;
@@ -2544,7 +2616,15 @@ const Heart3DGeo = (() => {
     }
     /* ── 5. 몸통: 색 · 변형 · 법선 ── */
     const nv = vp.length / 3, pos = new Float32Array(vp), idx = new Uint32Array(tri), col = new Float32Array(nv * 3), dA = new Float32Array(nv * 3), dV = new Float32Array(nv * 3), aux = new Float32Array(nv).fill(-2);
-    for (let i = 0; i < nv; i++) {
+    if (W) for (let i = 0; i < nv; i++) {   // 통째: 겉은 방마다 조금 다른 살색, 방과 방이 만나는 고랑은 밝은 크림색. 자른 면은 그릴 때 따로 덮는다
+      const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2], q = disp(x, y, z), ds = ROOMS.map(id => s2(d[id], x, y) - s2(wv[id], x, y) + puff(z, Rr[id] + WALL[id]));
+      let v1 = 9, v2 = 9; for (const v of ds) { if (v < v1) { v2 = v1; v1 = v; } else if (v < v2) v2 = v; }
+      const c = [0, 0, 0]; let ws = 0; ds.forEach((v, r) => { const w = Math.exp(-(v - v1) / 0.2), cc = isV(ROOMS[r]) ? COLW.ven : COLW.atr; ws += w; for (let k = 0; k < 3; k++) c[k] += cc[k] * w; });
+      const g = 0.62 * (1 - sstep(0.03, 0.36, v2 - v1)), sd = 0.93 + 0.07 * sstep(-2.2, 1.2, z);   // 뒤쪽은 조금 짙게
+      for (let k = 0; k < 3; k++) col[o + k] = lerp(c[k] / ws, COLW.fat[k], g) * sd;
+      dA[o] = q[0]; dA[o + 1] = q[1]; dA[o + 2] = q[2]; dV[o] = q[3]; dV[o + 1] = q[4]; dV[o + 2] = q[5]; aux[i] = g;
+    }
+    else for (let i = 0; i < nv; i++) {
       const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2], q = disp(x, y, z);
       let c = COL.cut; if (z < -0.0015) { c = -cavAt(x, y, z) > outAt(x, y, z) ? COL.lining : COL.outer; }
       const sh = c === COL.lining ? 0.8 + 0.2 * Math.exp(z * 1.6) : 1, kr = c === COL.cut ? 0 : sstep(-0.13, -0.01, z);   // 자른 면 바로 뒤의 모서리는 가장자리 띠와 같은 밝은 색(모서리가 톱니처럼 보이지 않게)
@@ -2555,9 +2635,21 @@ const Heart3DGeo = (() => {
     const nor = normals(pos, idx), nA = normals(pos, idx, dA), nV = normals(pos, idx, dV);
     for (let i = 0; i < nor.length; i++) { nA[i] -= nor[i]; nV[i] -= nor[i]; }
     const body = { pos, nor, col, aux, idx, dA, dV, nA, nV };
+    /* 통째: 이어진 조각으로 가른다 — 겉 껍질 / 오른쪽 속 공간 / 왼쪽 속 공간(자른 면을 덮을 때 따로 쓴다). 세모를 그 차례로 다시 늘어놓는다 */
+    const info = {};
+    if (W) {
+      const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+      const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+      for (let i = 0; i < idx.length; i += 3) { const a = find(idx[i]), b = find(idx[i + 1]), c = find(idx[i + 2]); if (b !== a) par[b] = a; if (c !== a) par[find(c)] = a; }
+      const sum = new Map(); for (let i = 0; i < nv; i++) { const r = find(i); let q = sum.get(r); if (!q) sum.set(r, q = [0, 0, i]); q[0] += pos[i * 3]; q[1]++; }
+      const kind = new Map(); sum.forEach((q, r) => { const o = q[2] * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; kind.set(r, -cavAt(x, y, z) > outAt(x, y, z) ? (q[0] / q[1] < 0 ? 1 : 2) : 0); });
+      const part = [[], [], []]; for (let i = 0; i < idx.length; i += 3) part[kind.get(find(idx[i]))].push(idx[i], idx[i + 1], idx[i + 2]);
+      body.idx = new Uint32Array(part[0].concat(part[1], part[2])); body.range = { outer: [0, part[0].length], cavR: [part[0].length, part[1].length], cavL: [part[0].length + part[1].length, part[2].length] };
+      info.shells = [...sum.values()].map(q => q[1]); info.range = body.range;
+    }
     /* ── 6. 방 속 혈액 면(자른 면 바로 뒤). 벽 속으로 조금 들어가 있어 가장자리는 벽에 가린다 ── */
     const HS = 0.08, sheet = { R: bag(), L: bag() };
-    [['R', 'RA', 'RV'], ['L', 'LA', 'LV']].forEach(([s, a, b]) => {
+    if (!W) [['R', 'RA', 'RV'], ['L', 'LA', 'LV']].forEach(([s, a, b]) => {
       const m = sheet[s]; m.dA = []; m.dV = []; const ids = new Map(), xs = raw[a].concat(raw[b]).map(q => q[0]), ys = raw[a].concat(raw[b]).map(q => q[1]);
       const x0 = Math.min(...xs) - 0.3, y0 = Math.min(...ys) - 0.3, cx = Math.ceil((Math.max(...xs) + 0.3 - x0) / HS), cy = Math.ceil((Math.max(...ys) + 0.3 - y0) / HS);
       const at = (i, j) => { const k = i + j * 1000; if (ids.has(k)) return ids.get(k); const x = x0 + i * HS, y = y0 + j * HS, q = disp(x, y, ZB), n = vtx(m, [x, y, ZB], [0, 0, 1], [1, 1, 1]); m.dA.push(q[0], q[1], 0); m.dV.push(q[3], q[4], 0); ids.set(k, n); return n; };
@@ -2595,23 +2687,46 @@ const Heart3DGeo = (() => {
       /* 도려낸 곳의 혈액 면 */
       if (o.open) { const s = sheet[kind === 'poor' ? 'R' : 'L']; let prev = null; for (let i = 0; i < n; i++) { const f = fr[i]; if (f.ph < 0.004 && !(i + 1 < n && fr[i + 1].ph > 0.004) && !(i && fr[i - 1].ph > 0.004)) { prev = null; continue; } const w = Math.sqrt((f.r - th) * (f.r - th) - ZR * ZR), P = sg => vtx(s, [c[i][0] + f.s[0] * w * sg + f.b[0] * ZR, c[i][1] + f.s[1] * w * sg + f.b[1] * ZR, c[i][2] + f.s[2] * w * sg + f.b[2] * ZR], [0, 0, 1], [1, 1, 1]), cur = [P(-1), P(1)]; s.dA.push(0, 0, 0, 0, 0, 0); s.dV.push(0, 0, 0, 0, 0, 0); if (prev) quad(s, prev[0], prev[1], cur[1], cur[0]); prev = cur; } }
     }
+    /* 통째용 혈관: 닫힌 입체 둘 — 관 벽(바깥 면 + 안쪽 면 + 양 끝 고리)과 속 혈액(안쪽 원기둥 + 양 끝 뚜껑). 도려낸 창은 없다(자르는 면이 속을 보여 준다). aux = 혈관 묶음(1 대정맥 · 2 폐동맥 · 3 대동맥 · 4 폐정맥) */
+    const wallM = { poor: bag(), rich: bag() }, lumM = { poor: bag(), rich: bag() };
+    function sweepW(kind, name, c, rad, o = {}) {
+      const mw = wallM[kind], ml = lumM[kind], K = 22, n = c.length, th = o.th || 0.07, R = i => typeof rad === 'function' ? rad(i) : rad, gid = o.g || 0, ro = [], ri = [], rl = [], fr = [];
+      lines[name] = { c, r: R, kind };
+      for (let i = 0; i < n; i++) {
+        const t = norm(sub(c[Math.min(n - 1, i + 1)], c[Math.max(0, i - 1)])), b = norm([-t[2] * t[0], -t[2] * t[1], 1 - t[2] * t[2]]), s = cross(t, b), r = R(i), a = [], q = [], l = [];
+        fr.push({ t, b, s, r });
+        for (let j = 0; j <= K; j++) {
+          const an = 2 * Math.PI * j / K, cs = Math.cos(an), sn = Math.sin(an), dir = [s[0] * cs + b[0] * sn, s[1] * cs + b[1] * sn, s[2] * cs + b[2] * sn], P = rr => [c[i][0] + dir[0] * rr, c[i][1] + dir[1] * rr, c[i][2] + dir[2] * rr];
+          a.push(vtx(mw, P(r), dir, COL.tube, gid)); q.push(vtx(mw, P(r - th), [-dir[0], -dir[1], -dir[2]], COL.tubeIn, gid)); l.push(vtx(ml, P(r - th), dir, [1, 1, 1], gid));
+        }
+        ro.push(a); ri.push(q); rl.push(l);
+        if (i) for (let j = 0; j < K; j++) { quad(mw, ro[i - 1][j], ro[i][j], ro[i][j + 1], ro[i - 1][j + 1]); quad(mw, ri[i - 1][j], ri[i - 1][j + 1], ri[i][j + 1], ri[i][j]); quad(ml, rl[i - 1][j], rl[i][j], rl[i][j + 1], rl[i - 1][j + 1]); }
+      }
+      [0, n - 1].forEach(i => {   // 양 끝: 관 벽은 고리, 속 혈액은 뚜껑
+        const f = fr[i], sg = i ? 1 : -1, nr = [f.t[0] * sg, f.t[1] * sg, f.t[2] * sg], a = [], b = [], e = [], P = (j, rr) => { const an = 2 * Math.PI * j / K, cs = Math.cos(an), sn = Math.sin(an); return [c[i][0] + (f.s[0] * cs + f.b[0] * sn) * rr, c[i][1] + (f.s[1] * cs + f.b[1] * sn) * rr, c[i][2] + (f.s[2] * cs + f.b[2] * sn) * rr]; };
+        for (let j = 0; j <= K; j++) { a.push(vtx(mw, P(j, f.r), nr, COL.tube, gid)); b.push(vtx(mw, P(j, f.r - th), nr, COL.tube, gid)); e.push(vtx(ml, P(j, f.r - th), nr, [1, 1, 1], gid)); }
+        const ce = vtx(ml, c[i], nr, [1, 1, 1], gid);
+        for (let j = 0; j < K; j++) { if (i) { quad(mw, a[j], b[j], b[j + 1], a[j + 1]); ml.idx.push(ce, e[j + 1], e[j]); } else { quad(mw, a[j], a[j + 1], b[j + 1], b[j]); ml.idx.push(ce, e[j], e[j + 1]); } }
+      });
+    }
+    const SW = W ? sweepW : sweep;
     const L3 = (l, zf) => l.map(([u, v]) => [WX(u), WY(v), zf ? zf(u, v) : 0]);
     const dense = (a, b, n) => { const o = []; for (let i = 0; i <= n; i++) o.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); return o; };
     const spline = (p, per) => { const o = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)]; for (let k = 0; k < per; k++) { const t = k / per, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * t3))); } } o.push(p[p.length - 1]); return o; };
     const WIN = 68 * Math.PI / 180, win = v => WIN * sstep(0.452, 0.488, v);
     const zPaL = u => -0.82 * sstep(0.435, 0.345, u), zAo = v => -0.85 * sstep(0.5, 0.335, v), ZARCH = -0.85;
     const r = k => TB[k].w * U / 2;
-    sweep('poor', 'svc', L3(dense(TB.svc.line[0], TB.svc.line[1], 6)), r('svc'), { cap0: 2 });
-    sweep('poor', 'ivc', L3(spline(TB.ivc.line.concat([[0.262, 0.492]]), 8)), r('ivc'), { cap0: 2 });
-    { const l = dense(TB.pa.line[0], TB.pa.line[1], 20); sweep('poor', 'pa', L3(l), i => lerp(r('pa'), r('paR'), sstep(0.37, 0.3, l[i][1])), { cap0: 1, open: i => win(l[i][1]) }); }
-    sweep('poor', 'paR', L3(dense([0.41, 0.2933], TB.paR.line[1], 8)), r('paR'), { cap1: 2 });
-    sweep('poor', 'paL', L3(dense([0.47, 0.2933], TB.paL.line[1], 30), u => zPaL(u)), r('paL'), { cap1: 2 });
+    SW('poor', 'svc', L3(dense(TB.svc.line[0], TB.svc.line[1], 6)), r('svc'), { cap0: 2, g: 1 });
+    SW('poor', 'ivc', L3(spline(TB.ivc.line.concat([[0.262, 0.492]]), 8)), r('ivc'), { cap0: 2, g: 1 });
+    { const l = dense(TB.pa.line[0], TB.pa.line[1], 20); SW('poor', 'pa', L3(l), i => lerp(r('pa'), r('paR'), sstep(0.37, 0.3, l[i][1])), { cap0: 1, open: i => win(l[i][1]), g: 2 }); }
+    SW('poor', 'paR', L3(dense([0.41, 0.2933], TB.paR.line[1], 8)), r('paR'), { cap1: 2, g: 2 });
+    SW('poor', 'paL', L3(dense([0.47, 0.2933], TB.paL.line[1], 30), u => zPaL(u)), r('paL'), { cap1: 2, g: 2 });
     { const up = dense(TB.aoUp.line[0], [TB.aoUp.line[1][0], 0.3], 22), arch = spline(TB.aoArch.line, 4), dn = dense([0.7456, 0.3], [0.7456, 0.62], 10), nU = up.length;
       const l = up.concat(arch.slice(1), dn), c = l.map(([u, v], i) => [WX(u), WY(v), i < nU ? zAo(v) : i < nU + arch.length - 1 ? ZARCH : ZARCH - 0.5 * sstep(0.3, 0.62, v)]);
-      sweep('rich', 'ao', c, r('aoUp'), { cap0: 1, open: i => i < nU ? win(l[i][1]) : 0 }); lines.ao.nU = nU; }
-    [0.578, 0.6444, 0.711].forEach((u, i) => sweep('rich', 'br' + i, [[WX(u), WY(0.2), ZARCH], [WX(u), WY(0.13), ZARCH], [WX(u), WY(0.072), ZARCH]], 0.17, { th: 0.05, cap1: 2 }));
-    sweep('rich', 'pv1', L3(dense(TB.pv1.line[0], [0.735, TB.pv1.line[1][1]], 4)), r('pv1'), { th: 0.05, cap0: 2 });
-    sweep('rich', 'pv2', L3(dense(TB.pv2.line[0], [0.735, TB.pv2.line[1][1]], 4)), r('pv2'), { th: 0.05, cap0: 2 });
+      SW('rich', 'ao', c, r('aoUp'), { cap0: 1, open: i => i < nU ? win(l[i][1]) : 0, g: 3 }); lines.ao.nU = nU; }
+    [0.578, 0.6444, 0.711].forEach((u, i) => SW('rich', 'br' + i, [[WX(u), WY(0.2), ZARCH], [WX(u), WY(0.13), ZARCH], [WX(u), WY(0.072), ZARCH]], 0.17, { th: 0.05, cap1: 2, g: 3 }));
+    SW('rich', 'pv1', L3(dense(TB.pv1.line[0], [0.735, TB.pv1.line[1][1]], 4)), r('pv1'), { th: 0.05, cap0: 2, g: 4 });
+    SW('rich', 'pv2', L3(dense(TB.pv2.line[0], [0.735, TB.pv2.line[1][1]], 4)), r('pv2'), { th: 0.05, cap0: 2, g: 4 });
     /* 화살촉·화살표가 놓이는 높이(z): 방 속은 자른 면 바로 앞, 혈관은 관 앞면, 동맥 뿌리는 혈액 면에서 관 앞면으로 */
     const root = (v, rr) => lerp(ZR + 0.04, rr + 0.03, sstep(0.5, 0.44, v));
     const zOn = (k, u, v) => k === 'svc' ? r('svc') + 0.03 : k === 'ivc' ? r('ivc') + 0.03 : k === 'pv' ? r('pv1') + 0.03 : k === 'paR' ? r('paR') + 0.03 : k === 'paL' ? zPaL(u) + r('paL') + 0.03
@@ -2619,14 +2734,15 @@ const Heart3DGeo = (() => {
     /* ── 8. 판막: 경첩 기둥(붙박이) + 날개 한 장(길이 1, 그릴 때 돌리고 늘인다) ── */
     const hingeM = bag(), leaf = bag(), valves = [];
     ['avR', 'pul', 'avL', 'aor'].forEach(k => {
-      const [a, b] = hinge(k), up = VAL[k].open === 'up' ? 1 : -1, z1 = 0.13, z0 = -0.34;   // up: 세계 좌표에서 위(+Y)로 열린다
+      const [a, b] = hinge(k), up = VAL[k].open === 'up' ? 1 : -1, z1 = W ? 0.5 : 0.13, z0 = W ? -0.5 : -0.34;   // up: 세계 좌표에서 위(+Y)로 열린다
       valves.push({ k, a, b, up, half: (b[0] - a[0]) / 2 });
-      [a, b].forEach(h => { const K = 12, t = [], q = []; for (let j = 0; j <= K; j++) { const an = 2 * Math.PI * j / K, n = [Math.cos(an), Math.sin(an), 0]; t.push(vtx(hingeM, [h[0] + n[0] * 0.075, h[1] + n[1] * 0.075, z1], n, COL.valve)); q.push(vtx(hingeM, [h[0] + n[0] * 0.075, h[1] + n[1] * 0.075, z0], n, COL.valve)); } const ce = vtx(hingeM, [h[0], h[1], z1], [0, 0, 1], COL.valve); for (let j = 0; j < K; j++) { quad(hingeM, t[j], q[j], q[j + 1], t[j + 1]); const e = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * j / K) * 0.075, h[1] + Math.sin(2 * Math.PI * j / K) * 0.075, z1], [0, 0, 1], COL.valve), f = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * (j + 1) / K) * 0.075, h[1] + Math.sin(2 * Math.PI * (j + 1) / K) * 0.075, z1], [0, 0, 1], COL.valve); hingeM.idx.push(ce, e, f); } });
+      [a, b].forEach(h => { const K = 12, t = [], q = []; for (let j = 0; j <= K; j++) { const an = 2 * Math.PI * j / K, n = [Math.cos(an), Math.sin(an), 0]; t.push(vtx(hingeM, [h[0] + n[0] * 0.075, h[1] + n[1] * 0.075, z1], n, COL.valve)); q.push(vtx(hingeM, [h[0] + n[0] * 0.075, h[1] + n[1] * 0.075, z0], n, COL.valve)); } const ce = vtx(hingeM, [h[0], h[1], z1], [0, 0, 1], COL.valve); for (let j = 0; j < K; j++) { quad(hingeM, t[j], q[j], q[j + 1], t[j + 1]); const e = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * j / K) * 0.075, h[1] + Math.sin(2 * Math.PI * j / K) * 0.075, z1], [0, 0, 1], COL.valve), f = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * (j + 1) / K) * 0.075, h[1] + Math.sin(2 * Math.PI * (j + 1) / K) * 0.075, z1], [0, 0, 1], COL.valve); hingeM.idx.push(ce, e, f); if (W) { const e2 = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * j / K) * 0.075, h[1] + Math.sin(2 * Math.PI * j / K) * 0.075, z0], [0, 0, -1], COL.valve), f2 = vtx(hingeM, [h[0] + Math.cos(2 * Math.PI * (j + 1) / K) * 0.075, h[1] + Math.sin(2 * Math.PI * (j + 1) / K) * 0.075, z0], [0, 0, -1], COL.valve), c2 = vtx(hingeM, [h[0], h[1], z0], [0, 0, -1], COL.valve); hingeM.idx.push(c2, f2, e2); } } });
     });
-    { const N = 6, z1 = 0.13, z0 = -0.34, th = x => lerp(0.062, 0.024, x), T = [], B = [], T2 = [], B2 = [];
+    { const N = 6, z1 = W ? 0.5 : 0.13, z0 = W ? -0.5 : -0.34, th = x => lerp(0.062, 0.024, x), T = [], B = [], T2 = [], B2 = [];
       for (let i = 0; i <= N; i++) { const x = i / N, h = th(x); T.push([vtx(leaf, [x, h, z1], [0, 0, 1], COL.valve), vtx(leaf, [x, -h, z1], [0, 0, 1], COL.valve)]); T2.push([vtx(leaf, [x, h, z1], [0.1, 1, 0], COL.valve), vtx(leaf, [x, h, z0], [0.1, 1, 0], COL.valve)]); B2.push([vtx(leaf, [x, -h, z1], [0.1, -1, 0], COL.valve), vtx(leaf, [x, -h, z0], [0.1, -1, 0], COL.valve)]);
         if (i) { quad(leaf, T[i - 1][0], T[i][0], T[i][1], T[i - 1][1]); quad(leaf, T2[i - 1][0], T2[i][0], T2[i][1], T2[i - 1][1]); quad(leaf, B2[i - 1][0], B2[i][0], B2[i][1], B2[i - 1][1]); } }
-      const e = [vtx(leaf, [1, th(1), z1], [1, 0, 0], COL.valve), vtx(leaf, [1, -th(1), z1], [1, 0, 0], COL.valve), vtx(leaf, [1, -th(1), z0], [1, 0, 0], COL.valve), vtx(leaf, [1, th(1), z0], [1, 0, 0], COL.valve)]; quad(leaf, e[0], e[1], e[2], e[3]); void B; }
+      const e = [vtx(leaf, [1, th(1), z1], [1, 0, 0], COL.valve), vtx(leaf, [1, -th(1), z1], [1, 0, 0], COL.valve), vtx(leaf, [1, -th(1), z0], [1, 0, 0], COL.valve), vtx(leaf, [1, th(1), z0], [1, 0, 0], COL.valve)]; quad(leaf, e[0], e[1], e[2], e[3]); void B;
+      if (W) { const U0 = []; for (let i = 0; i <= N; i++) { const x = i / N, h = th(x); U0.push([vtx(leaf, [x, h, z0], [0, 0, -1], COL.valve), vtx(leaf, [x, -h, z0], [0, 0, -1], COL.valve)]); if (i) quad(leaf, U0[i - 1][0], U0[i - 1][1], U0[i][1], U0[i][0]); } const g = [vtx(leaf, [0, th(0), z1], [-1, 0, 0], COL.valve), vtx(leaf, [0, th(0), z0], [-1, 0, 0], COL.valve), vtx(leaf, [0, -th(0), z0], [-1, 0, 0], COL.valve), vtx(leaf, [0, -th(0), z1], [-1, 0, 0], COL.valve)]; quad(leaf, g[0], g[1], g[2], g[3]); } }
     /* ── 9. 벽 두께를 대는 두 점(자른 면 위): 속 면과 겉 면을 모형에서 찾는다 ── */
     const walls = {};
     [['LV', HA.walls.LV], ['RV', { outer: [0.2636, 0.7976], inner: [0.304, 0.783] }], ['atrium', { outer: [0.2205, 0.413], inner: [0.2487, 0.413] }]].forEach(([k, w]) => {
@@ -2635,6 +2751,31 @@ const Heart3DGeo = (() => {
       a = a || [i[0], i[1], 0]; b = b || [o[0], o[1], 0]; walls[k] = { a, b, da: disp(a[0], a[1], -0.01), db: disp(b[0], b[1], -0.01), len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
     });
     const sh = s => { const m = pack(sheet[s]); m.nA = new Float32Array(m.pos.length); m.nV = new Float32Array(m.pos.length); return m; };
+    if (W) {   // 겉면의 앞쪽 높이(없으면 null) — 이름표·겉 혈관을 얹을 때
+      const front = (x, y) => { if (outAt(x, y, 0) >= 0) return null; let a = 0, b = 2.46; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (outAt(x, y, m) < 0) a = m; else b = m; } return a; };
+      /* 겉의 고랑을 따라 달리는 가는 혈관(심장 근육에 혈액을 대는 혈관) — 이름 없이 모양만. 겉면 높이를 찾아 반쯤 묻고, 박동 변형을 같이 받는다 */
+      const cor = bag(); cor.dA = []; cor.dV = [];
+      const onSurf = (pts, r0, r1) => {
+        const l = spline(pts, 7), c = []; for (const [u, v] of l) { const x = WX(u), y = WY(v), z = front(x, y); if (z == null) return; c.push([x, y, z]); }
+        const K = 8, n = c.length, rings = [];
+        for (let i = 0; i < n; i++) {
+          const t = norm(sub(c[Math.min(n - 1, i + 1)], c[Math.max(0, i - 1)])), b = norm([-t[2] * t[0], -t[2] * t[1], 1 - t[2] * t[2]]), s = cross(t, b), rr = lerp(r0, r1, i / (n - 1)) * (i === n - 1 ? 0.35 : 1), ring = [], cz = c[i][2] + rr * 0.3;
+          for (let j = 0; j <= K; j++) { const an = 2 * Math.PI * j / K, cs = Math.cos(an), sn = Math.sin(an), dir = [s[0] * cs + b[0] * sn, s[1] * cs + b[1] * sn, s[2] * cs + b[2] * sn], p = [c[i][0] + dir[0] * rr, c[i][1] + dir[1] * rr, cz + dir[2] * rr], q = disp(p[0], p[1], Math.min(p[2], c[i][2])); ring.push(vtx(cor, p, dir, COLW.cor)); cor.dA.push(q[0], q[1], q[2]); cor.dV.push(q[3], q[4], q[5]); }
+          rings.push(ring); if (i) for (let j = 0; j < K; j++) quad(cor, rings[i - 1][j], rings[i][j], rings[i][j + 1], rings[i - 1][j + 1]);
+        }
+      };
+      onSurf([[0.252, 0.535], [0.275, 0.553], [0.32, 0.557], [0.365, 0.556], [0.402, 0.553]], 0.05, 0.07);            // 오른쪽 심방–심실 고랑
+      onSurf([[0.588, 0.556], [0.63, 0.559], [0.68, 0.556], [0.715, 0.546], [0.735, 0.53]], 0.07, 0.045);             // 왼쪽 심방–심실 고랑
+      onSurf([[0.497, 0.588], [0.496, 0.66], [0.499, 0.74], [0.512, 0.82], [0.54, 0.885], [0.57, 0.92]], 0.075, 0.035);   // 두 심실 사이 고랑
+      onSurf([[0.497, 0.63], [0.53, 0.675], [0.565, 0.745], [0.59, 0.82], [0.6, 0.875]], 0.05, 0.022);               // 좌심실 앞 가지
+      onSurf([[0.315, 0.557], [0.318, 0.62], [0.337, 0.705], [0.368, 0.775], [0.4, 0.82]], 0.05, 0.022);              // 우심실 가지
+      onSurf([[0.672, 0.557], [0.69, 0.62], [0.695, 0.705], [0.68, 0.78], [0.655, 0.84]], 0.045, 0.02);               // 좌심실 옆 가지
+      onSurf([[0.496, 0.7], [0.47, 0.745], [0.44, 0.8], [0.425, 0.84]], 0.035, 0.018);                               // 우심실 쪽 잔가지
+      info.cor = cor.pos.length / 3;
+      return { whole: true, body, cor: pack(cor), wall: { poor: pack(wallM.poor), rich: pack(wallM.rich) }, lumen: { poor: pack(lumM.poor), rich: pack(lumM.rich) }, hinge: pack(hingeM), leaf: pack(leaf), valves, lines, zOn, disp, raw, front, outAt, info,
+        /* 화살촉을 얹는 높이: 혈관은 관 앞면, 방 속(자른 면에서만 보이는 곳)은 null */
+        zTop: (k, u, v) => k === 'room' ? null : k === 'pa' ? (v > 0.5711 ? null : r('pa') + 0.03) : k === 'ao' ? (v > 0.5711 ? null : zAo(v) + r('aoUp') + 0.03) : zOn(k, u, v), ms: Date.now() - t0, count: { body: nv, tri: body.idx.length / 3 } };
+    }
     return { body, sheet: { R: sh('R'), L: sh('L') }, tubes: { poor: pack(tubes.poor), rich: pack(tubes.rich) }, hinge: pack(hingeM), leaf: pack(leaf), valves, walls, lines, zOn, disp, raw, ZB, ms: Date.now() - t0, count: { body: nv, tri: idx.length / 3 } };
   }
   return { build, WX, WY, U, COL };
@@ -2675,7 +2816,7 @@ void main(){
   c += vec3(1.,.96,.92)*pow(max(dot(N,HV),0.),28.)*(uMode==1 ? .16 : .10);
   o = vec4(c,1.);
 }`;
-  let gl = null, cv = null, U = {}, geo = null, M = null, state = 0, cur = null, lost = null;   // state: 0 아직, 1 됨, −1 안 됨
+  let gl = null, cv = null, pr = null, U = {}, geo = null, M = null, state = 0, cur = null, lost = null;   // state: 0 아직, 1 됨, −1 안 됨
   let yaw = 0, pitch = 0, tw = null, swayed = false, pal = null, vis = true, quality = 1, slow = 0, shot = false;
   const view = { qa: 0, va: 0, qv: 0, vv: 0, valve: {}, alpha: { rest: 1, A: 0, V: 0 }, pm: { rest: 0, A: 0, V: 0 }, pace: 0 };
 
@@ -2693,20 +2834,23 @@ void main(){
     try {
       if (/[?&]no3d\b/.test(location.search)) return false;
       cv = document.createElement('canvas'); cv.className = 'h3c'; cv.setAttribute('aria-hidden', 'true');
-      gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: true });   // 그래픽 가속이 없는 기기는 2D로
+      gl = cv.getContext('webgl2', { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: true });   // 그래픽 가속이 없는 기기는 2D로
       if (!gl) return false;
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr); ['uVP', 'uModel', 'uNrm', 'uQ', 'uMode', 'uBlood', 'uStripe', 'uFlat', 'uHatch', 'uBand'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
-      geo = GEO.build(HA);
-      const tri = { pos: new Float32Array([-0.06, -0.09, 0, 0.12, 0, 0, -0.06, 0.09, 0]), nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), col: new Float32Array(9).fill(1), aux: new Float32Array(3).fill(-2), idx: new Uint32Array([0, 1, 2]) };
-      M = { body: mesh(geo.body), R: mesh(geo.sheet.R), L: mesh(geo.sheet.L), poor: mesh(geo.tubes.poor), rich: mesh(geo.tubes.rich), hinge: mesh(geo.hinge), leaf: mesh(geo.leaf), tri: mesh(tri) };
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); state = -1; cur = null; cv.remove(); if (lost) lost(); });
       SS.onTheme(() => { pal = null; });
       state = 1;
     } catch (e) { state = -1; if (window.console) console.warn('3D 심장을 쓸 수 없어 2D로 보여 줍니다.', e); }
     return state > 0;
+  }
+  /* 모형은 처음 붙일 때 만든다(입체 심장만 쓰는 동안에는 만들지 않는다) */
+  function need() {
+    if (geo) return; geo = GEO.build(HA);
+    const tri = { pos: new Float32Array([-0.06, -0.09, 0, 0.12, 0, 0, -0.06, 0.09, 0]), nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), col: new Float32Array(9).fill(1), aux: new Float32Array(3).fill(-2), idx: new Uint32Array([0, 1, 2]) };
+    M = { body: mesh(geo.body), R: mesh(geo.sheet.R), L: mesh(geo.sheet.L), poor: mesh(geo.tubes.poor), rich: mesh(geo.tubes.rich), hinge: mesh(geo.hinge), leaf: mesh(geo.leaf), tri: mesh(tri) };
   }
   const hex = (s, d) => { const m = /^#([0-9a-f]{6})$/i.exec((s || '').trim()); if (!m) return d; const n = parseInt(m[1], 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
   function colors(host) {
@@ -2718,7 +2862,7 @@ void main(){
 
   /* 장면에 붙이기. o: {S, x, y, names, hs, wall, onView} — Scenes.heart와 같은 값 */
   function mount(st, o) {
-    const svg = st.svg, px = st.px, S = o.S, host = st.host, hs = o.hs || 1.6, sm = S < 450;
+    need(); const svg = st.svg, px = st.px, S = o.S, host = st.host, hs = o.hs || 1.6, sm = S < 450;
     if (cv.parentNode !== host) host.insertBefore(cv, host.firstChild);
     bindTurn(host);
     let R = rot(), T = [0, 0, 0];
@@ -2770,6 +2914,7 @@ void main(){
       const Vw = [R[0], R[1], R[2], T[0], R[3], R[4], R[5], T[1], R[6], R[7], R[8], T[2] - D];   // 보는 변환(3×4, 행 우선)
       for (let j = 0; j < 4; j++) { vp[j * 4] = a * Vw[j] - b * Vw[8 + j]; vp[j * 4 + 1] = cc * Vw[4 + j] - e * Vw[8 + j]; vp[j * 4 + 2] = A * Vw[8 + j] + (j === 3 ? B : 0); vp[j * 4 + 3] = -Vw[8 + j]; }
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) nm[j * 3 + i] = R[i * 3 + j];
+      gl.useProgram(pr); gl.disable(gl.STENCIL_TEST); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.depthFunc(gl.LESS);   // 입체 심장(heart3d-whole.js)과 컨텍스트를 함께 쓴다
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
       gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniformMatrix3fv(U.uNrm, false, nm); gl.uniformMatrix4fv(U.uModel, false, I4); gl.uniform3fv(U.uStripe, c.stripe);
       const draw = (m, mode, q) => { gl.uniform1i(U.uMode, mode); gl.uniform2f(U.uQ, q ? view.qa : 0, q ? view.qv : 0); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
@@ -2853,7 +2998,225 @@ void main(){
     window.addEventListener('blur', stop);
     host.addEventListener('touchmove', e => { if (p && p.on && e.cancelable) e.preventDefault(); }, { passive: false });   // SVG 위에서는 touch-action이 안 먹는 브라우저가 있다
   }
-  return { ready, mount, get ok() { return state > 0; }, onLost(f) { lost = f; }, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
+  /* 입체 심장이 함께 쓰는 것: 컨텍스트 · 캔버스 · 색 읽기 · 끌기 · 지금 붙은 모형 */
+  const core = () => state > 0 ? { gl, cv, colors, bindTurn, mesh, use(H) { cur = H; }, pal0() { pal = null; }, get vis() { return vis; } } : null;
+  return { ready, mount, core, get ok() { return state > 0; }, onLost(f) { lost = f; }, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
+})();
+
+/* 입체 심장(v3.0) — 통째 모형을 그린다(WebGL2). 컨텍스트 · 캔버스 · 끌기는 Heart3D(heart3d.js)와 함께 쓴다. 설계: _작업/설계서_v3.0_고도화.md
+   앞에서부터 세로 면(z = 자르는 깊이)으로 자른다: 면 앞쪽은 그리지 않고, 닫힌 그물을 스텐실에 세어 「자른 면 안쪽」인 화소에만 평평한 면을 덮는다.
+   덮는 차례가 곧 우선순위(심장 벽 → 혈관 벽 → 방 속 혈액 → 혈관 속 혈액 → 판막)라서, 혈관이 벽을 뚫고 들어온 자리가 따로 맞추지 않아도 이어진다.
+   Scenes.heart · Heart3D.mount와 같은 모양의 물건을 돌려준다(set · at · box · short). 상태는 모두 HeartModel.derive() 값에서 온다. */
+const Heart3DW = (() => {
+  const GEO = Heart3DGeo, WX = GEO.WX, WY = GEO.WY, HA = ANCHORS['heart-section'], HD = Scenes.HD, { G, show, attr, label } = Scenes;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, N1 = v => Math.round(v * 100) / 100, ss = t => t * t * (3 - 2 * t);
+  const D = 28, PIV = [0, -0.5, 0], PIT = 0.6;   // 카메라 거리 · 도는 축 · 위아래로 돌릴 수 있는 끝
+  const CUTC = [0.812, 0.573, 0.525], TUBEC = [0.93, 0.80, 0.752], VALC = [0.945, 0.851, 0.788];
+  const VS = clip => `#version 300 es
+${clip ? '#extension GL_ANGLE_clip_cull_distance : require' : ''}
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in float aAux;
+layout(location=4) in vec3 aDA; layout(location=5) in vec3 aDV; layout(location=6) in vec3 aNA; layout(location=7) in vec3 aNV;
+uniform mat4 uVP, uModel; uniform mat3 uNrm; uniform vec2 uQ; uniform float uCut;
+out vec3 vN, vW, vP, vCol; out float vAux;
+void main(){ vec3 p = aPos + uQ.x*aDA + uQ.y*aDV, n = aNor + uQ.x*aNA + uQ.y*aNV; vec4 w = uModel*vec4(p,1.);
+  vW = w.xyz; vP = (uModel*vec4(aPos,1.)).xyz; vCol = aCol; vAux = aAux; vN = uNrm*(mat3(uModel)*n); gl_Position = uVP*w;
+  ${clip ? 'gl_ClipDistance[0] = uCut - w.z;' : ''} }`;
+  const FS = clip => `#version 300 es
+precision highp float;
+in vec3 vN, vW, vP, vCol; in float vAux;
+uniform int uMode, uOnly; uniform vec3 uBlood, uStripe, uFlat; uniform float uHatch, uTint, uCut, uCapDim; uniform vec4 uDim;
+out vec4 o;
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x), f.y), mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x), f.y), f.z); }
+vec3 blood(){ if(uHatch<.5) return uBlood; float c = (vW.x - vW.y)*2.72, f = abs(fract(c)-.5), w = fwidth(c);
+  return mix(uBlood, uStripe, (1.-smoothstep(.135-w, .135+w, f))*.78); }
+void main(){
+  ${clip ? '' : 'if(vW.z > uCut) discard;'}
+  if(uOnly > 0 && int(vAux+.5) != uOnly) discard;   // 혈관 묶음 하나만 센다(순환 따로 보기에서 자른 면을 묶음마다 덮을 때)
+  if(uMode==3){ o = vec4(uFlat,1.); return; }
+  vec3 N = normalize(vN); if(N.z<0.) N = -N;
+  vec3 base = vCol;
+  if(uMode==1) base = blood(); else if(uMode==2) base = mix(vCol, blood(), uTint); else if(uMode==4) base = uFlat;
+  if(uMode==0 || uMode==4) base *= .95 + .1*(vn(vP*2.1)*.65 + vn(vP*6.3)*.35);   // 손으로 빚은 듯한 얼룩(모형을 따라 움직인다)
+  if(uMode==1 || uMode==2){ int g = int(vAux+.5); float dm = g==1 ? uDim.x : g==2 ? uDim.y : g==3 ? uDim.z : g==4 ? uDim.w : uCapDim;
+    base = mix(base, vec3(dot(base, vec3(.3,.5,.2)))*.35 + vec3(.52,.50,.49), dm); }
+  const vec3 L1 = vec3(-.381,.551,.742), L2 = vec3(.619,-.2,.759), HV = vec3(-.204,.295,.934);
+  float k = dot(N,L1)*.5+.5; k *= k;
+  float lit = .42 + .64*k + .12*max(dot(N,L2),0.); if(uMode==1) lit = mix(1., lit, .4);
+  vec3 c = base*lit;
+  if(uMode==0 || uMode==2){ float rim = pow(1.-N.z, 3.); c *= 1. - .34*rim; }   // 가장자리는 조금 짙게 — 빚은 모형의 둥근 느낌
+  c += vec3(1.,.96,.92)*pow(max(dot(N,HV),0.),26.)*(uMode==1 ? .14 : uMode==4 ? .05 : .11);
+  o = vec4(c,1.);
+}`;
+  let C = null, gl = null, pr = null, U = {}, geo = null, M = null, RG = null, clipExt = null, bad = false;
+  let yaw = 0, pitch = 0, tw = null, swayed = false, quality = 1, slow = 0, shot = false, zTop = 2.4, zc = 9, zt = 9, loop = '';
+  const view = { qa: 0, va: 0, qv: 0, vv: 0, valve: {}, alpha: { rest: 1, A: 0, V: 0 }, pm: { rest: 0, A: 0, V: 0 }, dim: [0, 0, 0, 0] };
+
+  function ready() {
+    if (bad) return false; if (pr) return Heart3D.ok;
+    C = Heart3D.core(); if (!C) return false; gl = C.gl;
+    try {
+      clipExt = /[?&]noclip\b/.test(location.search) ? null : gl.getExtension('WEBGL_clip_cull_distance');   // 있으면 면으로 자른다(가장자리가 매끈하다). 없으면 조각마다 버린다(?noclip = 없는 기기 흉내, 점검용)
+      const make = clip => { const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS(clip))); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS(clip))); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+      if (clipExt) { try { pr = make(true); } catch (e) { clipExt = null; } }
+      if (!pr) pr = make(false);
+      ['uVP', 'uModel', 'uNrm', 'uQ', 'uMode', 'uBlood', 'uStripe', 'uFlat', 'uHatch', 'uTint', 'uCut', 'uDim', 'uOnly', 'uCapDim'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
+    } catch (e) { bad = true; pr = null; if (window.console) console.warn('입체 심장을 쓸 수 없어 단순화 모형으로 보여 줍니다.', e); return false; }
+    return true;
+  }
+  /* 모형은 처음 붙일 때 만든다 */
+  function need() {
+    if (geo) return; geo = GEO.build(HA, { whole: true }); RG = geo.body.range;
+    const tri = { pos: new Float32Array([-0.06, -0.09, 0, 0.12, 0, 0, -0.06, 0.09, 0]), nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), col: new Float32Array(9).fill(1), aux: new Float32Array(3).fill(-2), idx: new Uint32Array([0, 1, 2]) };
+    const quad = { pos: new Float32Array([-7, -7, 0, 7, -7, 0, 7, 7, 0, -7, 7, 0]), nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), col: new Float32Array(12).fill(1), aux: new Float32Array(4), idx: new Uint32Array([0, 1, 2, 0, 2, 3]) };
+    M = { body: C.mesh(geo.body), wallP: C.mesh(geo.wall.poor), wallR: C.mesh(geo.wall.rich), lumP: C.mesh(geo.lumen.poor), lumR: C.mesh(geo.lumen.rich), hinge: C.mesh(geo.hinge), leaf: C.mesh(geo.leaf), tri: C.mesh(tri), quad: C.mesh(quad) };
+    if (geo.cor) M.cor = C.mesh(geo.cor);
+    let m = 0; const p = geo.body.pos; for (let i = 2; i < p.length; i += 3) if (p[i] > m) m = p[i]; zTop = m + 0.08; zc = zt = zTop + 1;
+  }
+  /* 돌림 행렬(행 우선 3×3) = Rx(pitch)·Ry(yaw) */
+  function rot() { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); return [cy, 0, sy, sp * sy, cp, -sp * cy, -cp * sy, sp, cp * cy]; }
+  const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
+
+  /* 장면에 붙이기. o: {S, x, y, names, hs, onView, onUser} */
+  function mount(st, o) {
+    need(); const svg = st.svg, px = st.px, S = o.S, host = st.host, cv = C.cv, hs = o.hs || 1.6, sm = S < 450;
+    if (cv.parentNode !== host) host.insertBefore(cv, host.firstChild);
+    C.bindTurn(host);
+    let R = rot(), T = [0, 0, 0];
+    const cam = () => { R = rot(); for (let i = 0; i < 3; i++) T[i] = PIV[i] - (R[i * 3] * PIV[0] + R[i * 3 + 1] * PIV[1] + R[i * 3 + 2] * PIV[2]); };
+    const proj = (x, y, z) => { const xv = R[0] * x + R[1] * y + R[2] * z + T[0], yv = R[3] * x + R[4] * y + R[5] * z + T[1], w = D - (R[6] * x + R[7] * y + R[8] * z + T[2]), f = D * S / 10 / w; return [o.x + S / 2 + xv * f, o.y + S / 2 - yv * f]; };
+    const at = (u, v, z = 0) => proj(WX(u), WY(v), z).map(N1);
+    cam();
+    /* ── 얹는 것: 이름표 · 판막 글 ── */
+    const gn = G(svg, 'names'), names = [], vt = {}, vname = {}, ZN = { PA: -0.82, AO: -0.85 };
+    if (o.names) {
+      for (const k in HD.NAMES) {
+        const id = k === 'VC2' ? 'VC' : k, [x0, y0, a] = HD.NAMES[k], room = /^[RL][AV]$/.test(id), u = sm && id === 'RA' ? 0.286 : sm && id === 'LA' ? 0.697 : x0, v = sm ? ({ AO: 0.222, RA: 0.474 }[k] || y0) : y0;
+        names.push({ u, v, a, room, z: ZN[k] || 0, zf: room ? geo.front(WX(u), WY(v)) || 0 : 0, dq: room ? geo.disp(WX(u), WY(v), 0) : null, o: label(px, gn, 0, 0, o.names(id), 'name' + (room ? ' in' : ''), a) });
+      }
+      const vs = { avR: [sm ? 0.315 : 0.35, 0.535], avL: [sm ? 0.655 : 0.622, 0.535], pul: [0.45, 0.505], aor: [0.5415, 0.505] };
+      for (const k in vs) { const two = k === 'pul' || k === 'aor', u = vs[k][0] + (sm && two ? (k === 'pul' ? -0.008 : 0.008) : 0); if (two) { vname[k] = label(px, gn, 0, 0, '판막', 'vl', 'middle'); vname[k].pu = u; vname[k].pv = 0.465; } vt[k] = label(px, gn, 0, 0, '', 'vl', 'middle'); vt[k].two = two; vt[k].pu = u; vt[k].pv = vs[k][1]; }
+    }
+    let short = false, okey = '', seenView = false, lastV = {}, last = null, lastF = 'front';
+    const cutting = () => zc < zTop - 1e-3;
+    function overlay(d, v) {   // 시점 · 박동 · 자르는 깊이가 바뀌면 다시 놓는다. 시점이 바뀌었으면 참
+      const kv = yaw.toFixed(4) + '/' + pitch.toFixed(4), key = [kv, view.qa.toFixed(3), view.qv.toFixed(3), zc.toFixed(3), d.valves, v.label !== false, short].join(); if (key === okey) return false; const turned = okey.split(',')[0] !== kv; okey = key;
+      const cy = Math.cos(yaw), front = cy > 0, see = Math.abs(cy) > 0.42, qa = view.qa, qv = view.qv, zz = Math.min(zc, zTop), valv = !!d.valves && front && see && zc < 0.46;
+      show(gn, v.label !== false && see);
+      names.forEach(n => {
+        let x = WX(n.u), y = WY(n.v), z = n.z;
+        if (n.room) { const q = n.dq; x += q[0] * qa + q[3] * qv; y += q[1] * qa + q[4] * qv; z = front ? Math.min(n.zf, zz) : -n.zf; } else attr(n.o.t, 'text-anchor', front || n.a === 'middle' ? n.a : n.a === 'start' ? 'end' : 'start');
+        const p = proj(x, y, z); px.move(n.o, N1(p[0]), N1(p[1]));
+      });
+      for (const k in vt) { show(vt[k].g, valv); if (valv) { const p = at(vt[k].pu, vt[k].pv, zz + 0.14); px.move(vt[k], p[0], p[1]); } }
+      for (const k in vname) { show(vname[k].g, valv && !short); if (valv) { const p = at(vname[k].pu, vname[k].pv, zz + 0.14); px.move(vname[k], p[0], p[1]); } }
+      return turned;
+    }
+    /* ── 화살촉: v2.0과 같은 길 · 같은 약속(채운 것 = 산소가 많은 혈액). 혈관은 관 겉(잘렸으면 자른 면) 위, 방 속은 자른 면 위에서만 ── */
+    const ZK = { svc: 'svc', ivc: 'ivc', pv1: 'pv', pv2: 'pv', avR: 'room', avL: 'room', pa: 'pa', paL: 'paL', paR: 'paR', ao: 'ao', arch: 'arch' };
+    const LOOPK = { P: { pa: 1, paL: 1, paR: 1, pv1: 1, pv2: 1, avR: 1, avL: 1 }, S: { ao: 1, arch: 1, svc: 1, ivc: 1, avR: 1, avL: 1 } };
+    const p3 = (Tk, k, f) => { const q = Tk.at(Tk.L * f), u = q.x / 1000, v = q.y / 1000, zs = geo.zTop(ZK[k], u, v); return [WX(u), WY(v), zs == null ? (zc < 0.5 ? zc + 0.05 : -99) : Math.min(zs, zc + 0.05)]; };
+    const heads = []; ['rest', 'A', 'V'].forEach(mo => HD.MOVES[mo].forEach(([kind, k, a, b], i) => heads.push({ mo, kind, k, a, b, off: mo === 'rest' ? (i * 0.37) % 1 : 0, T: HD.TR[k] })));
+    const SPEED = { rest: 0.3, A: 1.5, V: 1.5 };
+    /* ── 그리기 ── */
+    const vp = new Float32Array(16), nm = new Float32Array(9), I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), mm = new Float32Array(16);
+    function fit() {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return false;
+      const dpr = shot ? Math.min(2, Math.sqrt(4.2e6 / (w * h))) : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (w * h))) * quality, Wd = Math.max(2, Math.round(w * dpr)), Hh = Math.max(2, Math.round(h * dpr));
+      if (cv.width !== Wd || cv.height !== Hh) { cv.width = Wd; cv.height = Hh; } return true;
+    }
+    function render(d, v, force) {
+      if (!Heart3D.ok || (!C.vis && !force) || !fit()) return; const c = C.colors(host), plain = v.color === false, vw = st.vw, vh = st.vh, cut = cutting();
+      const a = 2 * D * (S / 10) / vw, b = 2 * (o.x + S / 2) / vw - 1, cc = 2 * D * (S / 10) / vh, e = 1 - 2 * (o.y + S / 2) / vh, n = D - 7, f = D + 9, A = -(f + n) / (f - n), B = -2 * f * n / (f - n);
+      const Vw = [R[0], R[1], R[2], T[0], R[3], R[4], R[5], T[1], R[6], R[7], R[8], T[2] - D];
+      for (let j = 0; j < 4; j++) { vp[j * 4] = a * Vw[j] - b * Vw[8 + j]; vp[j * 4 + 1] = cc * Vw[4 + j] - e * Vw[8 + j]; vp[j * 4 + 2] = A * Vw[8 + j] + (j === 3 ? B : 0); vp[j * 4 + 3] = -Vw[8 + j]; }
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) nm[j * 3 + i] = R[i * 3 + j];
+      gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); gl.stencilMask(0xff); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clearStencil(0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
+      if (clipExt) gl.enable(clipExt.CLIP_DISTANCE0_WEBGL);
+      gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniformMatrix3fv(U.uNrm, false, nm); gl.uniformMatrix4fv(U.uModel, false, I4); gl.uniform3fv(U.uStripe, c.stripe);
+      gl.uniform1f(U.uCut, cut ? zc : 99); gl.uniform4fv(U.uDim, view.dim); gl.uniform1f(U.uTint, plain ? 0 : 0.8); gl.uniform1i(U.uOnly, 0); gl.uniform1f(U.uCapDim, 0);
+      const draw = (m, mode, q, off = 0, cnt = m.n) => { gl.uniform1i(U.uMode, mode); gl.uniform2f(U.uQ, q ? view.qa : 0, q ? view.qv : 0); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, cnt, gl.UNSIGNED_INT, off * 4); };
+      const blood = k => { gl.uniform3fv(U.uBlood, plain ? c.plain : c[k]); gl.uniform1f(U.uHatch, !plain && k === 'poor' ? 1 : 0); };
+      const leaves = () => { gl.bindVertexArray(M.leaf.vao); geo.valves.forEach(q => { const th = lerp(70, 13, view.valve[q.k]) * Math.PI / 180, L = q.half / Math.cos(13 * Math.PI / 180) * 1.02; [[q.a, 1], [q.b, -1]].forEach(([h, dir]) => { const an = Math.atan2(Math.sin(th) * q.up, Math.cos(th) * dir), cs = Math.cos(an), sn = Math.sin(an); mm.set([L * cs, L * sn, 0, 0, -sn, cs, 0, 0, 0, 0, 1, 0, h[0], h[1], 0, 1]); gl.uniformMatrix4fv(U.uModel, false, mm); gl.drawElements(gl.TRIANGLES, M.leaf.n, gl.UNSIGNED_INT, 0); }); }); gl.uniformMatrix4fv(U.uModel, false, I4); };
+      /* 1. 겉 */
+      draw(M.body, 0, true, RG.outer[0], RG.outer[1]); if (M.cor) draw(M.cor, 0, true);
+      blood('poor'); draw(M.wallP, 2); draw(M.lumP, 1); blood('rich'); draw(M.wallR, 2); draw(M.lumR, 1);
+      if (cut) {
+        /* 2. 자른 면: 스텐실에 세고(앞면 +1 · 뒷면 −1) 0이 아닌 화소에 평평한 면을 덮는다 */
+        const sten = fn => { gl.colorMask(false, false, false, false); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.stencilFunc(gl.ALWAYS, 0, 0xff); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP); fn(); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.stencilFunc(gl.NOTEQUAL, 0, 0xff); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO); };
+        const cap = (mode, z, col) => { mm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, z, 1]); gl.uniformMatrix4fv(U.uModel, false, mm); if (col) gl.uniform3fv(U.uFlat, col); draw(M.quad, mode); gl.uniformMatrix4fv(U.uModel, false, I4); };
+        gl.enable(gl.STENCIL_TEST);
+        sten(() => draw(M.body, 0, true)); cap(4, zc, CUTC);
+        const dimmed = view.dim.some(x => x > 0.01), only = (g, fn) => { gl.uniform1i(U.uOnly, g); sten(fn); gl.uniform1i(U.uOnly, 0); }, GRAY = [0.70, 0.685, 0.675];
+        if (!dimmed) { sten(() => { draw(M.wallP, 0); draw(M.wallR, 0); }); cap(4, zc, TUBEC); }
+        else for (let g = 1; g <= 4; g++) { const k = view.dim[g - 1]; only(g, () => draw(g < 3 ? M.wallP : M.wallR, 0)); cap(4, zc, TUBEC.map((x, i) => lerp(x, GRAY[i], k))); }   // 옅게 한 순환은 자른 면도 옅게
+        blood('poor'); sten(() => draw(M.body, 0, true, RG.cavR[0], RG.cavR[1])); cap(1, zc);
+        blood('rich'); sten(() => draw(M.body, 0, true, RG.cavL[0], RG.cavL[1])); cap(1, zc);
+        if (!dimmed) { blood('poor'); sten(() => draw(M.lumP, 0)); cap(1, zc); blood('rich'); sten(() => draw(M.lumR, 0)); cap(1, zc); }
+        else { for (let g = 1; g <= 4; g++) { blood(g < 3 ? 'poor' : 'rich'); only(g, () => draw(g < 3 ? M.lumP : M.lumR, 0)); gl.uniform1f(U.uCapDim, view.dim[g - 1]); cap(1, zc); } gl.uniform1f(U.uCapDim, 0); }
+        gl.disable(gl.STENCIL_TEST); gl.depthFunc(gl.LESS);
+        if (d.valves && zc < 0.5) {   // 3. 판막: 자른 면보다 조금 앞에서 잘라 살짝 도드라지게
+          gl.uniform1f(U.uCut, zc + 0.1); gl.uniform1i(U.uMode, 0); gl.uniform2f(U.uQ, 0, 0); draw(M.hinge, 0); gl.uniform1i(U.uMode, 0); leaves();
+          gl.enable(gl.STENCIL_TEST); sten(() => { draw(M.hinge, 0); leaves(); }); cap(4, zc + 0.1, VALC); gl.disable(gl.STENCIL_TEST); gl.depthFunc(gl.LESS); gl.uniform1f(U.uCut, zc);
+        }
+      }
+      if (v.heads !== false) {   // 4. 화살촉
+        gl.uniform1f(U.uCut, 99); gl.uniform1i(U.uMode, 3); gl.uniform2f(U.uQ, 0, 0); gl.bindVertexArray(M.tri.vao); gl.depthFunc(gl.LEQUAL);
+        heads.forEach(q => {
+          const al = view.alpha[q.mo]; if (al < 0.02 || (loop && !LOOPK[loop][q.k])) return;
+          const t = SS.REDUCED ? 0.62 : (view.pm[q.mo] + q.off) % 1, fq = lerp(q.a, q.b, t), p = p3(q.T, q.k, fq), p2 = p3(q.T, q.k, clamp(fq + (q.b > q.a ? 0.01 : -0.01), 0, 1)); if (p[2] < -50 || p2[2] < -50) return;
+          let tx = p2[0] - p[0], ty = p2[1] - p[1], tz = p2[2] - p[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+          let sx = -ty, sy = tx; const sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl; const nx = -tz * sy, ny = tz * sx, nz = tx * sy - ty * sx;
+          const k = hs * al * (SS.REDUCED ? 1 : Math.min(1, t * 7, (1 - t) * 7)), poor = plain || q.kind === 'poor';
+          const lay = (s, z, col) => { mm.set([tx * k * s, ty * k * s, tz * k * s, 0, sx * k * s, sy * k * s, 0, 0, nx, ny, nz, 0, p[0] + nx * z, p[1] + ny * z, p[2] + nz * z, 1]); gl.uniformMatrix4fv(U.uModel, false, mm); gl.uniform3fv(U.uFlat, col); gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_INT, 0); };
+          lay(poor ? 1.62 : 1.5, 0, poor ? [0.086, 0.129, 0.235] : [0.169, 0.059, 0.071]); lay(poor ? 1.14 : 1, 0.012, [1, 1, 1]); if (poor) lay(0.7, 0.024, plain ? c.plain : c.poor);
+        });
+      }
+      if (clipExt) gl.disable(clipExt.CLIP_DISTANCE0_WEBGL);
+      gl.bindVertexArray(null); gl.depthFunc(gl.LESS);
+    }
+    const spring = (x, vel, to, w, dt) => { const e = Math.exp(-w * dt), dx = x - to, tmp = (vel + w * dx) * dt; return [to + (dx + tmp) * e, (vel - w * tmp) * e]; };
+    let seen = 0;
+    function set(d, v = {}, dt = 0, pace = 0) {
+      last = d; lastV = v;
+      if (dt > 0 && C.vis) { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && quality > 0.5) { quality = Math.max(0.5, quality * 0.75); slow = 0; } }
+      const t0 = (1 - d.venFill) - 1 / 3, tv = t0 < 0 ? t0 * 0.6 : t0, ta = d.A ? (d.atrFill === 0 ? 1 : 0.25) : 1 - d.atrFill, mode = d.V ? 'V' : d.A && d.atrFill === 0 ? 'A' : 'rest',
+        wA = pace ? Math.min(70, 32 / pace) : 18, wV = pace ? Math.min(70, 23 / pace) : 18, wR = pace ? Math.min(40, 12 / pace) : 9, wL = pace ? Math.min(70, 30 / pace) : 20;
+      if (SS.REDUCED || dt <= 0 && !seen) { view.qa = ta; view.va = 0; view.qv = tv; view.vv = 0; }
+      else if (dt > 0) { [view.qa, view.va] = spring(view.qa, view.va, ta, ta > view.qa ? wA : wR * 1.3, dt); [view.qv, view.vv] = spring(view.qv, view.vv, tv, tv > view.qv ? wV : wR, dt); }
+      geo.valves.forEach(q => { const to = (q.k[1] === 'v' ? d.av : d.art) === 'closed' ? 1 : 0, cu = view.valve[q.k]; view.valve[q.k] = cu == null || SS.REDUCED ? to : cu + (to - cu) * (1 - Math.exp(-dt * wL)); const lb = vt[q.k]; if (lb) { const t = (lb.two || short ? '' : '판막 ') + (to ? '닫힘' : '열림'); if (lb.t.textContent !== t) { lb.t.textContent = t; lb.g.classList.toggle('shut', !!to); } } });
+      for (const k in view.alpha) { const to = k === mode ? 1 : 0; view.alpha[k] = SS.REDUCED ? to : view.alpha[k] + (to - view.alpha[k]) * (1 - Math.exp(-dt * Math.max(12, pace ? 40 / pace : 0))); }
+      if (!SS.REDUCED) { const sp = pace ? { rest: 2 / pace, A: 8 / pace, V: 2.67 / pace } : SPEED; for (const k in view.pm) view.pm[k] = k === mode || view.alpha[k] > 0.02 ? view.pm[k] + dt * sp[k] : 0; }
+      /* 자르는 깊이 · 순환 따로 보기: 부드럽게 따라간다 */
+      { const zg = Math.min(zt, zTop), e = SS.REDUCED ? 1 : dt > 0 ? 1 - Math.exp(-dt * 14) : 0; if (zc <= zTop) zc = Math.abs(zg - zc) < 0.004 || SS.REDUCED ? zt : zc + (zg - zc) * e; }
+      const dm = loop === 'P' ? [1, 0, 1, 0] : loop === 'S' ? [0, 1, 0, 1] : [0, 0, 0, 0]; for (let i = 0; i < 4; i++) view.dim[i] = SS.REDUCED ? dm[i] : view.dim[i] + (dm[i] - view.dim[i]) * (dt > 0 ? 1 - Math.exp(-dt * 9) : 1);
+      /* 시점: 처음 한 번 살짝 돌려 보여 주고(움직임 줄이기면 없음), 「처음 시점」은 부드럽게 돌아간다 */
+      if (dt > 0) { seen += dt; if (!swayed && !SS.REDUCED && seen > 1.0 && SS.screen && SS.screen() === 'heart') { swayed = true; if (!yaw && !pitch) tw = { q: [[0.55, 0.1, 1.0], [-0.35, -0.05, 1.3], [0, 0, 1.0]], t: 0, from: [0, 0] }; } }
+      if (tw && dt > 0) { const s = tw.q[0]; tw.t += dt / s[2]; const k = ss(Math.min(1, tw.t)); yaw = lerp(tw.from[0], s[0], k); pitch = lerp(tw.from[1], s[1], k); if (tw.t >= 1) { tw.from = [s[0], s[1]]; tw.t = 0; tw.q.shift(); if (!tw.q.length) tw = null; } }
+      cam();
+      if (overlay(d, v) && o.onView) o.onView(); if (!seenView) { seenView = true; if (o.onView) o.onView(); }
+      { const f = H.face; if (f !== lastF) { lastF = f; if (o.onFace) o.onFace(f); } }   // 앞 · 옆 · 뒤가 바뀌면 알린다(좌우 띠 · 문장)
+      render(d, v);
+    }
+    const H = {
+      is3d: true, whole: true, S, set, at: (u, v) => at(u, v), fit,
+      box: id => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; geo.raw[id].forEach(q => { const p = proj(q[0], q[1], 0); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); return [N1((x0 + x1) / 2), N1((y0 + y1) / 2), x1 - x0, y1 - y0]; },
+      short(v) { if (v === short) return; short = v; okey = ''; }, hl() { },
+      turn(dy, dp) { tw = null; swayed = true; yaw = wrap(yaw + dy); pitch = clamp(pitch + dp, -PIT, PIT); if (o.onUser) o.onUser(); },
+      home() { swayed = true; if (SS.REDUCED) { tw = null; yaw = pitch = 0; } else tw = { q: [[0, 0, 0.5]], t: 0, from: [yaw, pitch] }; },
+      /* 자르는 깊이: 0 = 통째 … 1 = 가운데 단면(교과서 그림의 자리, z = 0). 그보다 깊이는 자르지 않는다 */
+      cut(f, now) { f = clamp(f, 0, 1); zt = f <= 0 ? zTop + 1 : lerp(zTop, 0, f); if (zc > zTop && zt <= zTop) zc = zTop; if (now || SS.REDUCED) zc = zt; },   // 통째에서 자르기 시작하면 겉에서부터 들어간다
+      loop(k) { loop = k === 'P' || k === 'S' ? k : ''; },
+      /* 어느 쪽에서 보는가(이름표가 뒤집히는 기준과 같다) · 속(방 · 판막 · 혈액)이 보이는가: 앞에서 보고, 판막이 드러날 만큼 잘랐을 때 */
+      get face() { const c = Math.cos(yaw); return c > 0.42 ? 'front' : c < -0.42 ? 'back' : 'side'; }, inner() { return zt < 0.46 && Math.cos(yaw) > 0.42; },
+      png() { shot = true; if (last) { cam(); render(last, lastV, true); } shot = false; return cv.toDataURL('image/png'); },
+      get view() { return { whole: true, yaw, pitch, qa: view.qa, qv: view.qv, valve: Object.assign({}, view.valve), mode: Object.keys(view.alpha).find(k => view.alpha[k] > 0.5) || '', cut: cutting() ? zc : null, zTop, loop, clip: !!clipExt }; },
+    };
+    C.use(H); return H;
+  }
+  return { ready, mount, get ms() { return geo ? geo.ms : 0; }, get count() { return geo ? geo.count : null; } };
 })();
 
 /* 심장과 혈액의 순환 — 글. 기관 이름은 TERMS.lung 한 곳에서만 만든다(문장에 직접 적지 않음).
@@ -2907,8 +3270,19 @@ const TEXT = {
     both: { A: '두 심방은 함께 수축해요.', V: '두 심실은 함께 수축해요.' },
     first: `온몸과 ${TERMS.lungFirst}에서 돌아온 혈액이 심방으로 들어와요. 심방과 심실을 꾹 눌러 한 박자를 만들어 보세요.`,
     auto: '심장이 저절로 뛰고 있어요. ‘멈춤’을 누르면 다시 손으로 누를 수 있어요.',
+    wFirst: '겉에서 본 심장이에요. 끌어서 돌려 보고, ‘잘라 보기’를 밀어 속을 들여다보세요.',
+    wCut: '앞쪽 벽을 걷어 낸 모습이에요. 방 네 개와 판막, 혈액이 드나드는 혈관을 찾아보세요. ① → ② → ③을 누르면 한 박자씩 뛰어요.',
+    wAuto: '심장이 저절로 뛰고 있어요. 겉에서는 심실이 오므라드는 것이 보여요. ‘잘라 보기’를 밀면 속이 보여요.',
+    wAutoCut: '심장이 저절로 뛰고 있어요. 심방이 먼저, 심실이 나중에 수축해요. 판막이 열리고 닫히는 차례를 보세요.',
+    wAutoPart: '심장이 저절로 뛰고 있어요. 앞에서 보며 ‘잘라 보기’를 끝까지 밀면 판막이 열리고 닫히는 것이 보여요.',
+    wPart: '앞쪽 벽을 걷어 내는 중이에요. ‘잘라 보기’를 끝까지 밀면 방 네 개와 판막이 모두 보여요.',
+    wBack: '자른 면은 심장의 앞쪽에 있어요. ‘처음 시점’을 누르면 앞에서 본 모습으로 돌아가요.',
+    wA: '심방 수축 · 심방이 오므라들어요. 앞에서 보며 ‘잘라 보기’를 끝까지 밀면 혈액이 심실로 가는 것이 보여요.',
+    wV: '심실 수축 · 심실이 오므라들어요. 앞에서 보며 ‘잘라 보기’를 끝까지 밀면 판막과 혈액이 보여요.',
   },
   finds: ['심방을 눌러 혈액이 심실로 가는 것 보기', '심실을 눌러 닫히는 판막과 열리는 판막 보기', '① → ② → ③ 차례로 세 박자 완성하기'],
+  findsW: ['끝까지 잘라 ①을 눌러 혈액이 심실로 가는 것 보기', '끝까지 잘라 ②를 눌러 닫히는 판막, 열리는 판막 보기', '① → ② → ③ 차례로 세 박자 완성하기'],
+  findsR: ['심방이 수축할 때 혈액이 심실로 가는 것 보기', '심실이 수축할 때 닫히는 판막과 열리는 판막 보기', '① → ② → ③ 차례로 세 박자 완성하기'],   // 학습 리포트(어느 모형으로 했든 같은 말)
   colorNote: '구분하려고 입힌 색이에요. 실제 혈관의 색이 아니에요.', colorNote2: ['구분하려고 입힌 색이에요.', '실제 혈관의 색이 아니에요.'],
   loop: {
     name: '이름 카드를 끌어 알맞은 자리에 놓아 보세요. 카드를 누르고 자리를 눌러도 돼요.',
@@ -2916,6 +3290,7 @@ const TEXT = {
     oneway: '혈액은 한 방향으로만 흘러요.', lap: s => `한 바퀴 · ${NM(s)}에서 떠나 ${JO(NM(s), '으로', '로')} 돌아왔어요. 그동안 심장에 두 번 들어갔어요(오른쪽 한 번, 왼쪽 한 번).`,
     script: '발표 대본의 빈칸 6곳을 골라 채워 보세요.', done: '발표 대본을 완성했어요. 저장해서 발표에 써 보세요.', wrong: '적혈구를 그 칸까지 끌어 보면 알 수 있어요.',
     lockRide: '이름 카드 10장을 먼저 붙여요.', lockScript: '적혈구를 끌어 한 바퀴를 먼저 돌아요.',
+    only: { both: '두 순환을 함께 보여 줘요. 하나만 골라 볼 수 있어요.', P: '허파순환 · 심장에서 나와 허파를 지나 다시 심장으로 돌아오는 길', S: '온몸순환 · 심장에서 나와 온몸을 지나 다시 심장으로 돌아오는 길' },
   },
   pulse: {
     first: '손목 안쪽, 엄지 쪽에 검지와 중지를 대고 맥박을 찾아요. ‘시작’을 누른 뒤 맥박이 느껴질 때마다 톡 두드려요.',
@@ -2931,12 +3306,14 @@ const MODEL_LIMITS = [
   '탐구 질문 1의 모형에서는 판막을 떼면 혈액이 전혀 나아가지 못한다고 단순하게 놓았어요.',
   '벽 두께 막대는 이 그림에서 잰 길이예요. 실제 심장의 비율을 잰 값은 아니에요.',
   '모세혈관과 적혈구는 알아보기 쉽게 크게 확대해 그렸어요.',
+  '입체 심장은 방과 혈관의 자리를 알아보기 쉽게 다듬은 모형이에요. 실제 심장은 조금 비스듬히 놓여 있고, 혈관이 앞뒤로 더 겹쳐 있어요.',
+  '심장 겉의 가는 혈관은 모양만 나타냈어요. 심장 근육에 혈액을 보내는 혈관이에요.',
 ];
 const HELP = {
-  how: `<ol class="tb-list"><li><b>01 심장</b> 심방과 심실을 꾹 눌러 한 박자를 만들어 보세요. 방 밖의 빈 곳을 끌면 심장 모형이 돌아가요.</li><li><b>02 순환 경로</b> 이름 카드를 붙이고, 적혈구를 끌어 한 바퀴 돌아요. 한 바퀴를 돌면 발표 대본이 열려요.</li><li><b>03 내 맥박</b> 쉴 때와 운동 뒤의 맥박을 재요.</li><li><b>04 탐구 질문</b> 간이 실험으로 확인하며 답을 써요.</li></ol>`,
-  keys: '<ul class="tb-list"><li><b>01</b> 방에서 Space · Enter — 누르는 동안 수축 / 1 · 2 · 3 — 심방 수축 · 심실 수축 · 이완 / ‘처음 시점’ 단추에서 화살표 — 심장 돌려 보기</li><li><b>02</b> 카드에서 Enter → 화살표 → Enter — 이름 붙이기 / Ctrl+Z — 되돌리기 / 적혈구에서 → — 다음 칸</li><li><b>03</b> Space — 시작 · 두드리기</li></ul>',
+  how: `<ol class="tb-list"><li><b>01 심장</b> 입체 심장을 끌어 돌려 보고, ‘잘라 보기’를 밀어 속을 들여다보세요. ‘박동 보기’를 누르면 저절로 뛰고, ① → ② → ③을 누르면 한 박자씩 뛰어요. ‘허파순환’이나 ‘온몸순환’을 누르면 그 순환에 드는 혈관만 또렷하게 보여요. ‘단순화’ 모형에서는 심방과 심실을 꾹 눌러 한 박자를 만들어요.</li><li><b>02 순환 경로</b> 이름 카드를 붙이고, 적혈구를 끌어 한 바퀴 돌아요. 한 바퀴를 돌면 발표 대본이 열려요. ‘한 순환만 보기’로 허파순환과 온몸순환을 따로 볼 수 있어요.</li><li><b>03 내 맥박</b> 쉴 때와 운동 뒤의 맥박을 재요.</li><li><b>04 탐구 질문</b> 간이 실험으로 확인하며 답을 써요.</li></ol>`,
+  keys: '<ul class="tb-list"><li><b>01</b> 1 · 2 · 3 — 심방 수축 · 심실 수축 · 이완 / ‘처음 시점’ 단추에서 화살표 — 심장 돌려 보기 / ‘잘라 보기’에서 ← → — 자르는 깊이 / 단순화 모형의 방에서 Space · Enter — 누르는 동안 수축</li><li><b>02</b> 카드에서 Enter → 화살표 → Enter — 이름 붙이기 / Ctrl+Z — 되돌리기 / 적혈구에서 → — 다음 칸</li><li><b>03</b> Space — 시작 · 두드리기</li></ul>',
   model: `<ul>${MODEL_LIMITS.map(t => `<li>${t}</li>`).join('')}<li>이 실험실은 건강 상태를 알려 주지 않아요. 맥박 수는 재는 방법을 익히려는 것이에요.</li></ul>`,
-  source: '<p>과학 내용은 2022 개정 중학교 과학 교육과정을 따랐습니다. 일부 그림은 생성형 AI로 만들었습니다. 01의 심장 모형은 직접 만든 3D 모형입니다. · 만든 곳: 송쌤과학</p>',
+  source: '<p>과학 내용은 2022 개정 중학교 과학 교육과정을 따랐습니다. 일부 그림은 생성형 AI로 만들었습니다. 01의 심장 모형(입체 심장 · 단순화)은 직접 만든 3D 모형입니다. · 만든 곳: 송쌤과학</p>',
 };
 
 const theory = () => `
@@ -2992,8 +3369,8 @@ const WORKSHEET = {
 };
 
 /* ───────── 심장과 혈액의 순환(정식판) — 01 심장 · 02 순환 경로 · 03 내 맥박 · 04 탐구 질문 ───────── */
-const APP_VERSION = '2.0';
-const APP_DATE = '2026-12-23';
+const APP_VERSION = '3.0';
+const APP_DATE = '2026-12-24';
 const { $, $$, icon, toast, announce, store, esc, REDUCED } = SS;
 const IC = {
   heart: '<rect x="4" y="4.5" width="7" height="6" rx="2"/><rect x="13" y="4.5" width="7" height="6" rx="2"/><path d="M4 13.5h7v6c-4 0-7-2.5-7-6ZM13 13.5h7c0 3.5-3 6-7 6Z"/>',
@@ -3072,7 +3449,7 @@ const letGo = () => { HOLDERS.forEach(h => h.all()); DRAGS.forEach(d => d.cancel
 document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (ready) b3.halt(); } });
 
 /* ═════════ 저장되는 상태 ═════════ */
-const S0 = JSON.stringify({ heart: { beats: 0, found: [false, false, false], view: { label: true, flow: false, color: true, wall: false } }, loop: Object.assign(LoopModel.fresh(), { stage: 'name' }), pulse: { when: 'rest', sec: 15, rest: null, active: null }, mini: {} });
+const S0 = JSON.stringify({ heart: { beats: 0, found: [false, false, false], model: 'whole', view: { label: true, flow: false, color: true, wall: false } }, loop: Object.assign(LoopModel.fresh(), { stage: 'name' }), pulse: { when: 'rest', sec: 15, rest: null, active: null }, mini: {} });
 let S = JSON.parse(S0), quest = null, ready = false;
 const save = () => { if (ready) store.set('s', S); };
 const wide = () => innerWidth > 860, phone = () => innerWidth <= 600;
@@ -3086,7 +3463,7 @@ SS.init({
   ],
   help: HELP, theory, onTheoryOpen: fillTheory,
   capture: id => captureInfo(id), learnItems,
-  onScreen: (id, prev) => { if (!ready) return; letGo(); if (prev === 'pulse') b3.halt(); if (prev === 'heart') b1.leave(); if (id === 'quest') quest.render(); later(coach); },
+  onScreen: (id, prev) => { if (!ready) return; letGo(); if (prev === 'pulse') b3.halt(); if (prev === 'heart') b1.leave(); if (id === 'quest') quest.render(); if (id === 'heart') b1.enter(); later(coach); },
   onWipe: wipeAll, onKey, onResize: () => { if (ready) layout(); },
 });
 { const v = store.get('s'); if (v) { S = Object.assign(JSON.parse(S0), v); S.loop = Object.assign(JSON.parse(S0).loop, S.loop); } }
@@ -3094,11 +3471,12 @@ SS.init({
 /* ═════════ 01 심장 ═════════ */
 const st1 = Stage($('#stHeart'), '심장을 앞에서 세로로 자른 모습 — 심방과 심실, 판막, 혈관');
 const b1 = (() => {
-  let H = null, lg = null, tall = null, was3 = false, blocked = false, after = 'first', told = {}, auto = '', ph = 0, strip = { a: false, v: false, r: false }, bt = null;
+  let H = null, lg = null, band = null, tall = null, was3 = false, blocked = false, after = 'first', told = {}, auto = '', ph = 0, strip = { a: false, v: false, r: false }, bt = null;
   const m = HeartModel.create(), say = t => setT($('#hSay'), t);
-  const lock = () => { if (!auto) return false; toast('저절로 뛰는 동안에는 누를 수 없어요. ‘멈춤’을 먼저 눌러요.'); return true; };
+  const isW = () => !!(H && H.whole);
+  const lock = () => { if (!auto) return false; if (isW()) { setAuto(''); return false; } toast('저절로 뛰는 동안에는 누를 수 없어요. ‘멈춤’을 먼저 눌러요.'); return true; };   // 입체 심장: 박자 단추를 누르면 저절로 뛰던 것을 멈추고 바로 한 박자씩
   const hold = Holder({ lock, down: k => pressRoom(k), up: k => freeRoom(k) });
-  const found = i => { if (S.heart.found[i] || auto) return; S.heart.found[i] = true; save(); finds(); };
+  const found = i => { if (S.heart.found[i] || auto || (i < 2 && !inside())) return; S.heart.found[i] = true; save(); finds(); };   // 입체 심장을 자르지 않았으면 속이 안 보이므로 ‘보기’로 치지 않는다
   function pressRoom(k) {
     if (k === 'A') { const v = m.state.V; m.pressA(); if (v) blocked = true; else { found(0); if (!strip.a || strip.v) strip = { a: true, v: false, r: false }; } }
     else { m.pressV(); found(1); strip = { a: strip.a && !strip.v, v: true, r: false }; }
@@ -3117,33 +3495,38 @@ const b1 = (() => {
   function sayNow(k) {
     const d = m.derive(), T = TEXT.heart; $$('.beat button').forEach(b => { const q = b.dataset.beat, now = d.V ? 'v' : d.A ? 'a' : 'r'; b.classList.toggle('now', q === now); b.classList.toggle('done', q !== now && strip[q]); });
     setT($('#hBeats'), S.heart.beats ? `한 박자 완성 ${S.heart.beats}번` : '① → ② → ③ 차례로 하면 한 박자예요.');
-    if (auto) { say(T.auto); return; }
+    if (auto) { say(isW() ? (inside() ? T.wAutoCut : cutV > 0 ? T.wAutoPart : T.wAuto) : T.auto); return; }
+    if (isW() && !inside()) { say(d.V ? T.wV : d.A ? T.wA : cutV === 0 ? T.wFirst : H.face !== 'front' ? T.wBack : T.wPart); return; }   // 판막이 안 보일 때(통째 · 덜 자름 · 옆이나 뒤에서 봄)는 속 이야기를 하지 않는다
+    if (isW() && !d.A && !d.V && !told.cut && (after === 'first' || after === 'rest')) { told.cut = true; say(T.wCut); return; }   // 속이 처음 드러났을 때 한 번: 무엇을 찾을지
     let t = d.V ? (blocked ? T.block : T.V) : d.A ? T.A : after === 'beat' ? T.after(S.heart.beats) : T[after] || T.rest;
     if (k && !blocked && !told[k]) { told[k] = true; t += ' ' + T.both[k]; }
     say(t);
   }
   function finds() {
     const f = S.heart.found, n = f.filter(Boolean).length; setT($('#hFound'), n ? `${n}/3` : ''); SS.tabBadge('heart', n ? `${n}/3` : '');
-    setH($('#hFinds'), TEXT.finds.map((t, i) => `<li class="${f[i] ? 'on' : ''}"><i>${f[i] ? icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}</i><span>${t}</span></li>`).join(''));
+    setH($('#hFinds'), (isW() ? TEXT.findsW : TEXT.finds).map((t, i) => `<li class="${f[i] ? 'on' : ''}"><i>${f[i] ? icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}</i><span>${t}</span></li>`).join(''));
   }
   const ROOMS = ['RA', 'LA', 'RV', 'LV'], hits = {};
   ROOMS.forEach(id => { hits[id] = st1.hit(`${NM(id)} — 누르는 동안 수축`, 'room'); hits[id].el.dataset.room = id; hold.bind(hits[id].el, id[1] === 'A' ? 'A' : 'V'); });
   /* 방 누름 자리: 심방은 판막 선 위, 심실은 아래. 3D에서는 시점을 돌릴 때마다 다시 놓는다 */
-  const putHits = () => ROOMS.forEach(id => { const [x, y, w, h] = H.box(id), a = id[1] === 'A', by = H.at(0.45, 0.5567)[1]; hits[id].put(x, by, w, Math.abs(by - (a ? y - h / 2 : y + h / 2)), a ? -1 : 1); });
+  const putHits = () => !isW() && ROOMS.forEach(id => { const [x, y, w, h] = H.box(id), a = id[1] === 'A', by = H.at(0.45, 0.5567)[1]; hits[id].put(x, by, w, Math.abs(by - (a ? y - h / 2 : y + h / 2)), a ? -1 : 1); });
   function place(t) {
-    const use3 = Heart3D.ready(), key = (t ? 't' + st1.ppu.toFixed(2) : 'w') + (use3 ? '3' : '2');
+    const use3 = Heart3D.ready(), whole = use3 && model() === 'whole' && Heart3DW.ready(), key = (t ? 't' + st1.ppu.toFixed(2) : 'w') + (whole ? 'W' : use3 ? '3' : '2');
     if (key !== tall) {
       tall = key; st1.clear(); const svg = st1.svg, px = st1.px, HX = t ? { S: 366, x: 4, y: 2 } : { S: 580, x: 246, y: 12 };
       const map = Scenes.bodyMap(svg, ...(t ? [2, 292, 54] : [30, 34, 160]));
       if (!t) { Scenes.P(svg, `M${map.right} ${map.top}L${HX.x + 0.055 * HX.S} ${HX.y + 0.07 * HX.S}V${HX.y + 0.95 * HX.S}L${map.right} ${map.bottom}`, 'leader'); Scenes.label(px, svg, 30, 22, '마주 본 사람의 심장 자리', 'soft'); }
-      const ho = Object.assign({ names: NM, hs: t ? 1.9 : 1.6, wall: t ? [294, 232, 84, 34, 18] : [30, 470, 190, 44] }, HX);
-      H = use3 ? Heart3D.mount(st1, Object.assign(ho, { onView: putHits, onUser: () => $('#hTip').classList.add('gone') })) : Scenes.heart(svg, px, ho);   // 한 번 돌려 보면 안내 글은 사라진다(돌린 시점에서 이름표를 가리지 않게)
-      st1.host.classList.toggle('h3', use3); $('#wrapHeart').classList.toggle('tall', !!t); $('#hHome').hidden = $('#hTip').hidden = !use3;
+      const ho = Object.assign({ names: NM, hs: t ? 1.9 : 1.6, wall: whole ? null : t ? [294, 232, 84, 34, 18] : [30, 470, 190, 44] }, HX);
+      H = whole ? Heart3DW.mount(st1, Object.assign(ho, { onUser: () => $('#hTip').classList.add('gone'), onFace: f => { if (band) band.face(f); cutUi(); sayNow(); } })) : use3 ? Heart3D.mount(st1, Object.assign(ho, { onView: putHits, onUser: () => $('#hTip').classList.add('gone') })) : Scenes.heart(svg, px, ho);   // 한 번 돌려 보면 안내 글은 사라진다(돌린 시점에서 이름표를 가리지 않게)
+      st1.host.classList.toggle('h3', use3); $('#wrapHeart').classList.toggle('tall', !!t); $('#wrapHeart').classList.toggle('whole', whole); $('#hHome').hidden = $('#hTip').hidden = !use3;
+      $('#hCut').hidden = !whole; $('#hModel').hidden = !use3 || !Heart3DW.ready(); $('#labHeart').dataset.model = whole ? 'whole' : 'simple'; ROOMS.forEach(id => hits[id].show(!whole)); modelUi();
+      if (whole) { H.cut(cutV / 100, true); H.loop(loopK); } setT($('#hTip .l'), whole ? '끌면 심장이 돌아가요' : '빈 곳을 끌면 심장이 돌아가요'); finds();
       if (was3 && !use3) toast('3D 모형을 그릴 수 없어 그림으로 보여 줘요.'); was3 = use3;
-      Scenes.sideBand(svg, px, t ? 206 : 536, t ? 386 : 602, t ? 120 : 190);
+      band = Scenes.sideBand(svg, px, t ? 206 : 536, t ? 386 : 602, t ? 120 : 190); band.face(whole ? H.face : 'front');
       Scenes.legend(lg = Scenes.G(svg), px, 0, t ? 414 : 392, TERMS, { row: t ? 180 * Math.min(1, st1.ppu) : 0, note: TEXT.colorNote2 });
       putHits();
     }
+    { const bl = isW() && !t && st1.ppu < 0.62; $('#hCut').classList.toggle('below', bl); $('#wrapHeart').classList.toggle('cut-below', bl); }   // 장면이 작으면(가로로 눕힌 휴대폰) 잘라 보기를 장면 아래 한 줄로
     if (H.fit) H.fit();
     lg.setAttribute('transform', `translate(${t ? 12 : Math.min(842, 998 - 130 / st1.ppu).toFixed(1)} 0)`); H.short(st1.ppu * (t ? 366 : 580) < 340); draw(0);
   }
@@ -3155,6 +3538,27 @@ const b1 = (() => {
   $('#hTip').innerHTML = `${icon('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.2c0 3.2-2.2 5.3-5.3 5.3-2.2 0-3.6-.9-4.8-2.6L5.3 13.6a1.4 1.4 0 0 1 2.2-1.7L9 13.5"/>')}<span class="l">빈 곳을 끌면 심장이 돌아가요</span><span class="s">끌어서 돌려 보기</span>`;
   Heart3D.onLost(() => { tall = null; if (ready) layout(); });
   function views() { $$('[data-view]').forEach(b => press(b, S.heart.view[b.dataset.view])); st1.svg.classList.toggle('walls', S.heart.view.wall); draw(0); }
+  /* ── v3.0 입체 심장: 모형 고르기 · 잘라 보기 · 박동 보기 · 순환 따로 보기 ── */
+  const FORCE = /[?&]simple\b/.test(location.search) ? 'simple' : '', model = () => FORCE || (S.heart.model === 'simple' ? 'simple' : 'whole');   // 주소에 ?simple을 붙이면 단순화 모형으로 연다
+  let cutV = 0, loopK = '', played = false; const inside = () => !isW() || H.inner();   // 속(방 · 판막 · 혈액)이 보이는가: 앞에서 보고, 판막이 드러날 만큼(미닫이 80쯤부터) 잘랐을 때
+  const cutR = $('#hCutR'), CUT_T = v => v <= 0 ? '통째' : isW() && H.face === 'back' ? '앞에서만 보여요' : v >= 100 ? '가운데 단면' : '앞쪽을 걷어 냄';
+  function setCut(v, now) {
+    v = clamp(Math.round(v), 0, 100);   // 0 = 통째 … 100 = 가운데 단면(끝까지 밀면 교과서 그림의 자리)
+    const was = cutV, wi = inside(); cutV = v; if (+cutR.value !== v) cutR.value = v; cutUi();
+    if (H && H.cut) H.cut(v / 100, now); if ((was > 0) !== (v > 0) || wi !== inside()) sayNow();
+  }
+  function cutUi() { const t = CUT_T(cutV); setT($('#hCutV'), t); cutR.setAttribute('aria-valuetext', t); cutR.style.setProperty('--f', cutV + '%'); }
+  /* 손으로 끌 때는 두 끝(통째 · 가운데 단면)에 붙는다. 세로로 쓸어 쪽을 넘기려던 손짓이었으면 값을 되돌린다 */
+  let cutPtr = false, cut0 = 0;
+  cutR.setAttribute('aria-label', '잘라 보기 — 앞에서부터 자르는 깊이'); cutR.addEventListener('input', () => { let v = +cutR.value; if (cutPtr) v = v >= 96 ? 100 : v <= 4 ? 0 : v; setCut(v); });
+  cutR.addEventListener('pointerdown', () => { cutPtr = true; cut0 = cutV; }); cutR.addEventListener('pointercancel', () => { cutPtr = false; setCut(cut0); }); cutR.addEventListener('keydown', () => { cutPtr = false; }); addEventListener('pointerup', () => { cutPtr = false; });
+  function modelUi() { const k = model(); $$('[data-model]').forEach(b => press(b, b.dataset.model === k)); }
+  $$('[data-model]').forEach(b => { b.onclick = () => { const k = b.dataset.model; if (model() === k || FORCE) return; S.heart.model = k; save(); setAuto(''); hold.all(); tall = null; layout(); sayNow(); later(coach); }; });
+  const LOOP_T = { '': '한 순환에 드는 혈관만 또렷하게 볼 수 있어요.', P: BodyFlow.path('RV', 'LA').map(NM).join(' → '), S: BodyFlow.path('LV', 'RA').map(NM).join(' → ') };
+  function setLoop(k) { loopK = k; $$('[data-loop]').forEach(b => press(b, b.dataset.loop === k)); setT($('#hLoopNote'), LOOP_T[k]); if (H && H.loop) H.loop(k); }
+  $$('[data-loop]').forEach(b => { b.onclick = () => setLoop(b.dataset.loop); });
+  const playUi = () => { const b = $('#hPlay'); press(b, !!auto); setH(b, auto ? `${icon('<path d="M8 5.5v13M16 5.5v13"/>')}<span>멈춤</span>` : `${icon('<path d="M8 5.5v13l10.5-6.5Z"/>')}<span>박동 보기</span>`); b.setAttribute('aria-label', auto ? '박동 멈춤' : '박동 보기 — 심장이 저절로 뛰게 하기'); };
+  $('#hPlay').onclick = () => setAuto(auto ? '' : 'slow');
   const toggle = k => { S.heart.view[k] = !S.heart.view[k]; save(); views(); };
   $$('[data-view]').forEach(b => { b.onclick = () => toggle(b.dataset.view); });
   /* 박자 띠 = 두 번째 입구: 정한 시간만큼 눌렀다 뗀다 */
@@ -3169,10 +3573,10 @@ const b1 = (() => {
   /* 자동 박동 */
   const rate = k => k === 'slow' ? 60 / 3.2 : S.pulse[k] ? S.pulse[k].bpm : 0;
   function setAuto(k) {
-    if (k && !rate(k)) k = ''; hold.all(); bt = null; if (auto || k) { m.rest(); strip = { a: false, v: false, r: false }; after = 'rest'; } auto = k; ph = 0; autoUi(); sayNow();
+    if (k && !rate(k)) k = ''; hold.all(); bt = null; if (auto || k) { m.rest(); strip = { a: false, v: false, r: false }; after = isW() && after === 'first' ? 'first' : 'rest'; } auto = k; ph = 0; autoUi(); sayNow();
   }
   function autoUi() {
-    $$('[data-auto]').forEach(b => { const k = b.dataset.auto; press(b, k === auto); b.disabled = !!k && !rate(k); });
+    $$('[data-auto]').forEach(b => { const k = b.dataset.auto; press(b, k === auto); b.disabled = !!k && !rate(k); }); playUi();
     const P = S.pulse, l = [['rest', '쉴 때'], ['active', '운동 뒤']].filter(([k]) => P[k]).map(([k, n]) => `${n} ${P[k].bpm}회/분`);
     setT($('#hAutoNote'), l.length ? `내 맥박 · ${l.join(' · ')}` : '03에서 맥박을 재면 내 맥박 빠르기로도 볼 수 있어요.');
   }
@@ -3186,10 +3590,13 @@ const b1 = (() => {
     draw(dt);
   }
   return {
-    place, step, beat, setAuto, autoUi, hits, m, get auto() { return auto; }, get H() { return H; },
+    place, step, beat, setAuto, autoUi, hits, m, setCut, setLoop, get auto() { return auto; }, get H() { return H; }, get whole() { return isW(); }, get cut() { return cutV; }, get loopK() { return loopK; },
+    /* 입체 심장으로 처음 들어오면 한 번 저절로 뛰게 한다(움직임 줄이기면 하지 않는다) */
+    wantWhole: () => Heart3D.ready() && model() === 'whole' && Heart3DW.ready(),
+    enter() { if (isW() && !played && !REDUCED && !auto) { played = true; setAuto('slow'); } },
     /* PNG 저장: 3D 캔버스를 그림으로 떠서 SVG 맨 밑에 잠깐 넣는다(껍데기는 SVG만 복제한다) */
-    shot() { if (!H || !H.png) return; const im = Scenes.E('image', { class: 'h3-shot', x: 0, y: 0, width: st1.vw, height: st1.vh, preserveAspectRatio: 'none' }); im.setAttribute('href', H.png()); st1.svg.insertBefore(im, st1.svg.firstChild); setTimeout(() => { if (im.parentNode) im.parentNode.removeChild(im); }, 0); }, render() { finds(); views(); autoUi(); sayNow(); },
-    leave() { hold.all(); bt = null; if (auto) setAuto(''); }, clear() { setAuto(''); hold.all(); m.rest(); m.state.beats = 0; strip = { a: false, v: false, r: false }; after = 'first'; told = {}; this.render(); }, sentence: () => $('#hSay').textContent, get blocked() { return blocked; },
+    shot() { if (!H || !H.png) return; const im = Scenes.E('image', { class: 'h3-shot', x: 0, y: 0, width: st1.vw, height: st1.vh, preserveAspectRatio: 'none' }); im.setAttribute('href', H.png()); st1.svg.insertBefore(im, st1.svg.firstChild); setTimeout(() => { if (im.parentNode) im.parentNode.removeChild(im); }, 0); }, render() { finds(); views(); autoUi(); modelUi(); setLoop(loopK); sayNow(); },
+    leave() { hold.all(); bt = null; if (auto) setAuto(''); }, clear() { setAuto(''); hold.all(); m.rest(); m.state.beats = 0; strip = { a: false, v: false, r: false }; after = 'first'; told = {}; setCut(0, true); setLoop(''); tall = null; if (ready) layout(); this.render(); }, sentence: () => $('#hSay').textContent, get blocked() { return blocked; },
   };
 })();
 
@@ -3206,7 +3613,7 @@ const Lens = (host, side) => {   // 확대 창 하나
   o.set(0); return o;
 };
 const b2 = (() => {
-  let L = null, mode = '', m = LoopModel.create(S.loop), sel = null, msg = '', tT = 0, warned = false, lens = {}, cards = [], shown = '', lapDone = false, auto = false, scale = 1;
+  let L = null, mode = '', m = LoopModel.create(S.loop), sel = null, msg = '', tT = 0, warned = false, lens = {}, cards = [], shown = '', lapDone = false, auto = false, scale = 1, onlyK = '';
   const ids = LoopModel.SLOTS, say = t => setT($('#lSay'), t), panel = $('#labLoop');
   ['LC', 'BC'].forEach(k => { lens[k] = Lens($('#ln' + k), k); });
   const hits = {}; ids.forEach((id, i) => {
@@ -3289,10 +3696,17 @@ const b2 = (() => {
   $('#lAgain').innerHTML = `${icon('reset')}<span>출발 칸으로</span>`; $('#lAgain').onclick = () => { auto = false; restart(); };
   $('#lUndo').innerHTML = `${icon('reset')}<span>되돌리기</span>`; $('#lUndo').disabled = true; $('#lUndo').onclick = undo; $('#lUndo').title = '되돌리기 (Ctrl+Z)';
   $('#lLgd').innerHTML = ['rich', 'poor'].map(k => `<span>${sample(k)}${TERMS[k]}</span>`).join('') + `<p class="fine">${TEXT.colorNote}</p>`;
+  /* 한 순환만 보기(v3.0) — 이름을 다 붙이기 전에는 길의 이름을 말하지 않는다(이름 붙이기 활동의 답이 되므로) */
+  function onlyUi() {
+    $$('[data-only]').forEach(b => press(b, b.dataset.only === onlyK)); const T = TEXT.loop.only;
+    setT($('#lOnlyNote'), !onlyK ? T.both : m.named ? `${onlyK === 'P' ? TERMS.loopP : TERMS.loopS} · ${BodyFlow.path(onlyK === 'P' ? 'RV' : 'LV', onlyK === 'P' ? 'LA' : 'RA').map(NM).join(' → ')}` : T[onlyK]);
+  }
+  function setOnly(k) { onlyK = k === 'P' || k === 'S' ? k : ''; if (L) L.only(onlyK); onlyUi(); }
+  $$('[data-only]').forEach(b => { b.onclick = () => setOnly(b.dataset.only); });
   function sync() {
     Object.assign(S.loop, m.state); const st = S.loop.stage; panel.dataset.stage = st; $('#lStart').value = m.state.start;
     ids.forEach((id, i) => { const on = !!m.state.placed[id]; L.name(id, on ? NM(id) : '', on); hits[id].show(st === 'name'); hits[id].el.setAttribute('aria-label', on ? `${NM(id)} — 붙인 이름` : `빈 자리 ${i + 1} — ${SPOT_TEXT[id]}`); });
-    trayUi(); setT($('#lCount'), `이름 ${m.count()}/10`); stepsUi(); badge(); script(); shown = ''; rideUi(); sayNow(); save();
+    trayUi(); setT($('#lCount'), `이름 ${m.count()}/10`); stepsUi(); badge(); script(); shown = ''; rideUi(); sayNow(); onlyUi(); save();
   }
   const pct = (e, x, y, w, h, vw, vh) => { e.style.cssText = x == null ? '' : `left:${x / vw * 100}%;top:${y / vh * 100}%;width:${w / vw * 100}%;${h ? `height:${h / vh * 100}%` : ''}`; };
   function place(k) {
@@ -3302,6 +3716,8 @@ const b2 = (() => {
       ids.forEach(id => { const [x, y] = L.at(...Scenes.SLOT[id]); if (!['RA', 'LA', 'RV', 'LV'].includes(id)) hits[id].put(x, y, (id === 'LC' || id === 'BC' ? 126 : 66) * s, 40); });
       const [a, b, t] = k === 'wide' ? [[4, 8, 284, 246], [4, 366, 284, 246], [720, 62, 200]] : k === 'mid' ? [[4, 8, 336, 282], [4, 8, 336, 282], [4, 306, 336]] : [[], [], []], V = k === 'wide' ? [1000, 620] : [760, 600];
       pct($('#lnLC'), ...a, ...(a.length ? V : [])); pct($('#lnBC'), ...b, ...(b.length ? V : [])); pct($('#trail'), ...t, ...(t.length ? [null, ...V] : [])); panel.dataset.mode = k; scale = s; if (k === 'wide') Scenes.legend(st2.svg, st2.px, 720, 520, TERMS, { note: TEXT.colorNote2 });
+      { const bx = $('#lOnlyBox'), w = k === 'wide', to = w ? $('#stLoop').parentElement : $('#loopPanel'); if (bx.parentElement !== to) to.insertBefore(bx, w ? $('#trail').nextSibling : to.firstChild); pct(bx, ...(w ? [4, 257, 284, 106, ...V] : [])); bx.classList.toggle('on-stage', w); }   // 넓은 화면: 두 확대 창 사이 · 그 밖: 패널 맨 위
+      L.only(onlyK);
       sync();
     }
     /* 방 네 자리: 그림이 작아져도 44px끼리 겹치지 않게 벌린다 */
@@ -3314,10 +3730,11 @@ const b2 = (() => {
     if (S.loop.stage !== 'name' && tT > m.t) {
       const cap = lens[m.node] && m.t < 10, v = cap ? (dr.dragging ? 0.55 : 0.6) : auto ? 1.5 : 7; let t = Math.min(tT, m.t + v * dt); const e = Math.floor(m.t + 1e-9) + 1; if (!cap && t > e && e < 10 && lens[m.tour[e]]) t = e; advance(t, dt);
     } else if (S.loop.stage !== 'name') for (const k in lens) if (lens[k].f) lens[k].set(lens[k].f, dt);
+    L.flow(dt);
   }
   return {
-    place, step, sync, undo, hR, hits, get L() { return L; }, get m() { return m; }, badge, setStage, script,
-    clear() { m = LoopModel.create(); S.loop.stage = 'name'; hist.clear(); warned = false; tT = 0; lapDone = false; msg = ''; sync(); },
+    place, step, sync, undo, hR, hits, get L() { return L; }, get m() { return m; }, badge, setStage, script, setOnly, get onlyK() { return onlyK; },
+    clear() { m = LoopModel.create(); S.loop.stage = 'name'; hist.clear(); warned = false; tT = 0; lapDone = false; msg = ''; setOnly(''); sync(); },
   };
 })();
 
@@ -3387,8 +3804,8 @@ function layout() {
     b1.place(false); b3.place('wide'); b2.place(k);
   } else {
     const t = phone() , cap = Math.max(300, H * 0.8), hL = Math.max(380, innerHeight - (t ? 404 : 324));
-    if (t) { go(st1, 390, W < 370 ? 470 : 454, W - 16, 1e5); go(st3, 390, 362, W - 8, 1e5); } else { go(st1, 1000, 620, W - 16, cap); go(st3, 1000, 620, W - 16, cap); }
-    go(st2, 400, 586, W - 16, hL); b1.place(t); b3.place(t ? 'tall' : 'wide'); b2.place('tall');
+    if (t) { go(st1, 390, (W < 370 ? 470 : 454) + (b1.wantWhole() ? Math.ceil(76 * 390 / (W - 16)) : 0), W - 16, 1e5); go(st3, 390, 362, W - 8, 1e5); } else { go(st1, 1000, 620, W - 16, cap); go(st3, 1000, 620, W - 16, cap); }
+    go(st2, 400, 586, W - 16, Math.max(t ? 362 : 380, hL - (t ? 78 : 56))); /* 패널 맨 위의 「한 순환만 보기」 줄만큼 장면을 줄인다 */ b1.place(t); b3.place(t ? 'tall' : 'wide'); b2.place('tall');
   }
 }
 let bubble = null;
@@ -3396,7 +3813,7 @@ let bubble = null;
 const cardSpot = { getBoundingClientRect() { const s = $('#lSteps').getBoundingClientRect(), n = $('#nameRow').getBoundingClientRect(); return wide() ? { left: n.left + 60, width: 40, height: 1, top: 0, bottom: n.bottom } : { left: 0, width: 1, height: 1, top: Math.min(s.top, innerHeight - 70), bottom: s.bottom }; } };
 function coach() {
   if (bubble) bubble.hide(); bubble = null; const s = SS.screen(); if ($('#modal').open || $('#drawer').open) return;
-  if (s === 'heart') bubble = Drag.coach(b1.hits.RA.el, '심방을 꾹 눌렀다 떼 보세요', { key: 'heart-press' });
+  if (s === 'heart') bubble = b1.whole ? Drag.coach($('#hCut'), '밀어서 속을 들여다보세요', { key: 'heart-cut' }) : Drag.coach(b1.hits.RA.el, '심방을 꾹 눌렀다 떼 보세요', { key: 'heart-press' });
   if (s === 'loop' && S.loop.stage === 'name' && !b2.m.count()) bubble = Drag.coach(cardSpot, '카드를 끌어 놓아 보세요', { key: 'card' });
   if (s === 'loop' && S.loop.stage === 'ride') bubble = Drag.coach(b2.hR.el, '길을 따라 끌어 보세요', { key: 'ride' });
   bubble = bubble || null;
@@ -3525,7 +3942,7 @@ const scriptText = () => b2.m.tour.slice(0, 10).map(id => scriptLine(id, b2.m.st
 Report.init({
   title: '심장과 혈액의 순환', file: FILE, quest, worksheet: WORKSHEET,
   records: [
-    { label: '심장의 한 박자', title: '심장의 한 박자', has: () => S.heart.found.some(Boolean), html: () => `<table class="pv-t"><tr><th>한 박자 완성</th><td>${S.heart.beats}번</td></tr>${TEXT.finds.map((t, i) => S.heart.found[i] ? `<tr><th>찾아보기 ${i + 1}</th><td>${t}</td></tr>` : '').join('')}</table>` },
+    { label: '심장의 한 박자', title: '심장의 한 박자', has: () => S.heart.found.some(Boolean), html: () => `<table class="pv-t"><tr><th>한 박자 완성</th><td>${S.heart.beats}번</td></tr>${TEXT.findsR.map((t, i) => S.heart.found[i] ? `<tr><th>찾아보기 ${i + 1}</th><td>${t}</td></tr>` : '').join('')}</table>` },
     { label: '순환 경로(이름 · 한 바퀴 · 대본)', title: '순환 경로', has: () => b2.m.count() > 0, html: () => `<table class="pv-t"><tr><th>이름 붙이기</th><td>${b2.m.count()}/10</td></tr><tr><th>한 바퀴</th><td>${S.loop.laps ? `${S.loop.laps}번 · 출발 ${NM(S.loop.start)}` : '아직'}</td></tr></table>${b2.m.nScript() ? `<p><b>발표 대본</b></p><ol class="pv-script">${scriptText().map(t => `<li>${t}</li>`).join('')}</ol>` : ''}` },
     { label: '내 맥박', title: '내 맥박', has: () => !!(S.pulse.rest || S.pulse.active), html: () => `<table class="pv-t"><tr><th></th><th>잰 방법</th><th>1분 동안의 맥박 수</th></tr>${[['rest', '쉴 때'], ['active', '운동 뒤']].filter(([k]) => S.pulse[k]).map(([k, n]) => { const r = S.pulse[k]; return `<tr><th>${n}</th><td>${r.typed ? '초시계로 1분' : `${r.sec === 60 ? '1분' : r.sec + '초'} 동안 ${r.n}번`}</td><td>${r.bpm}회/분</td></tr>`; }).join('')}</table>` },
     { label: '탐구 질문의 간이 실험', title: '탐구 질문의 간이 실험', has: () => { const m = S.mini; return !!((m.q1 && (m.q1.on || m.q1.off)) || (m.q2 && (m.q2.LC || m.q2.BC)) || (m.q3 && m.q3.guess)); }, html: () => {
@@ -3563,7 +3980,7 @@ function wipeAll() { S = JSON.parse(S0); b1.clear(); b2.clear(); b3.clear(); que
 
 /* ═════════ 시작 ═════════ */
 ready = true;
-layout(); b1.render(); b2.sync(); b3.render();
+layout(); b1.render(); b2.sync(); b3.render(); if (SS.screen() === 'heart') b1.enter();
 SS.tabBadge('quest', quest.progress() ? `${quest.progress()}/3` : '');
 if (SS.screen() === 'quest') quest.render();
 later(coach);
@@ -3572,7 +3989,7 @@ SS.loop(dt => { const s = SS.screen(); if (s === 'heart') b1.step(dt); else if (
 
 /* 검증 훅 — 읽기용(실제 입력 검증을 대신하지 않음) */
 window.HeartLab = {
-  state: () => ({ screen: SS.screen(), heart: b1.m.derive(), auto: b1.auto, view3d: b1.H && b1.H.is3d ? b1.H.view : null, S: JSON.parse(JSON.stringify(S)), t: b2.m.t, node: b2.m.node, visited: b2.m.visited, cargo: b2.m.cargo, count: b2.m.count(), run: !!b3.run }),
+  state: () => ({ screen: SS.screen(), heart: b1.m.derive(), auto: b1.auto, model: b1.whole ? 'whole' : 'simple', cut: b1.cut, loopK: b1.loopK, only: b2.onlyK, flow: b2.L ? [b2.L.flowN, +b2.L.flowT.toFixed(4)] : null, view3d: b1.H && b1.H.is3d ? b1.H.view : null, S: JSON.parse(JSON.stringify(S)), t: b2.m.t, node: b2.m.node, visited: b2.m.visited, cargo: b2.m.cargo, count: b2.m.count(), run: !!b3.run }),
   pathPoint(t) { const m = b2.m, i = Math.min(9, Math.floor(t)), q = b2.L.pos(m.tour[i], t - i), [x, y] = b2.L.at(q.x, q.y), r = st2.svg.getBoundingClientRect(); return [r.left + x / st2.vw * r.width, r.top + y / st2.vh * r.height]; },
 };
 
