@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="4.0">
+<meta name="version" content="4.1">
 <meta name="description" content="심방과 심실을 눌러 판막이 열리고 닫히는 한 박자를 만들고, 적혈구를 끌어 허파순환과 온몸순환을 한 바퀴 돌아 보는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 심장과 혈액의 순환">
 <meta property="og:description" content="내 손으로 심장을 한 박자 뛰게 하고, 적혈구와 함께 두 고리를 돌아요.">
@@ -367,6 +367,8 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .hintp,.modelp,.revp{margin-top:8px;padding:10px 12px;border-radius:var(--r-2);font:400 15px/1.65 var(--font-ui)}
 .hintp{background:var(--warn-soft)}
 .hintp p,.modelp p{margin:0}
+.hintp .hint-more{margin-top:8px}
+.hintp .hint2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-1);outline:none}
 .hintp small{display:block;margin-top:4px;color:var(--text-2);font-size:12px}
 .modelp{background:var(--ok-soft)}
 .modelp h4,.revp h4{margin:0 0 4px;font:800 13px/1.3 var(--font-ui)}
@@ -526,6 +528,24 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 @keyframes dhFlow{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.dh-arrow .line{animation:none}}
 
+/* ── 6-3 추가: 쓸개즙 · 물 · 무기염류 · 암죽관 표식 (6-3 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   영양소 · 소화효소 색은 6-1 · 6-2 블록의 것을 그대로 쓴다. 색만으로 나누지 않고 모양(홈 없는 캡슐 · 물결 · 마름모 · 가운데 막대)과 이름을 늘 함께 쓴다 ── */
+:root{ --dj-bile:#66700F; --dj-water:#1F6FA8; --dj-mineral:#56677A; --dj-lacteal:#7D6A1F; }
+:root[data-theme="dark"]{ --dj-bile:#C9D46A; --dj-water:#8CC8F0; --dj-mineral:#B8C4CF; --dj-lacteal:#E3CF7A; }
+
+/* ── 6-6 추가: 물 · 무기염류 표식, 확대 창의 두 칸과 벽, 관 속 액체 · 오줌, 검사지 색 (6-6 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   두 테마 공통(밝은 판과 그림 위에서만 쓴다). 색만으로 나누지 않고 모양(빈 고리 · 십자) · 자리 · 단계 글자를 늘 함께 쓴다 ── */
+:root{
+  --kd-water:#1F7FA8; --kd-salt:#5B6770; --kd-blood-bg:#F6DCDD; --kd-fluid-bg:#F7EFC2; --kd-wall:#B06F66;
+  --kd-filtrate:#E6CF62; --kd-urine:#C9920E; --kd-strip:#F3F1EA;
+  --kd-glu-0:#9ADBD2; --kd-glu-1:#93A135; --kd-glu-2:#74431D;
+  --kd-pro-0:#F2E07A; --kd-pro-1:#98B83A; --kd-pro-2:#3A8257;
+}
+
+/* ── 6-7 추가: 에너지 표시 칸 · 멈춘 기관계 (6-7 설계서 8절, 2026-12-24). 불꽃 · 번개 꼴을 쓰지 않고 칸 수와 글자를 늘 함께 쓴다 ── */
+:root{ --cr-energy:#E8891A; --cr-energy-line:#7A4300; --cr-energy-off:rgba(120,120,120,.35); --cr-stop:#6B7480; }
+:root[data-theme="dark"]{ --cr-energy:#FFA63D; --cr-energy-line:#3A2100; --cr-stop:#A8B2BD; }
+
 /* 심장과 혈액의 순환(정식판) — 장면 색은 unit6.css 「6-4 추가」, 여기에는 배치와 실험실 규칙만 */
 :root[data-theme="dark"]{--accent:#F28B74;--accent-strong:#FFB3A1;--accent-soft:#3A221F;--on-accent:#1C0B07;--focus:#FFB3A1;--halo:#0e1a27}
 :root[data-theme="light"]{--accent:#C23B22;--accent-strong:#9C2D18;--accent-soft:#FAE3DD;--on-accent:#ffffff;--focus:#9C2D18;--halo:#f5f8fa}
@@ -680,6 +700,10 @@ body.one .lab{height:auto;display:block}
 body.one .stage-col{padding:0 0 6px;overflow:visible}
 body.one .panel{border-left:0;overflow:visible;padding:8px 12px calc(20px + env(safe-area-inset-bottom));gap:10px}
 body.one .say{min-height:0}body.one #hSay,body.one #lSay{min-height:68px}
+/* 01: 박자 단추 바로 아래에 안내 문장, 그다음 되돌리기 줄 */
+body.one #labHeart .panel>*{order:5}body.one #labHeart .panel>.mdl{order:0}body.one #labHeart .beats{display:contents}body.one #labHeart .beat{order:1}body.one #labHeart .panel>#hSay{order:2}body.one #labHeart .beats>.p-head{order:3}
+/* 02 한 바퀴: 「다음 칸」과 문장을 그림 바로 아래로(app.js dockRide) */
+body.one .stage-wrap>.ride{margin:8px 12px 0}body.one .stage-wrap>.say{margin:8px 12px 0}
 body.one .stage-wrap.hasbox{width:100%!important;height:auto!important}body.one .stage-wrap.hasbox .stage{margin:0 auto}
 body.one .lens{position:relative;margin:6px auto 0;width:min(calc(100% - 24px),420px);display:none}body.one .lens.now{display:flex}
 body.one .trail{position:static;padding:8px 12px 0}body.one .trail ol{display:flex;flex-wrap:wrap;gap:5px}body.one .trail li{min-height:28px;font-size:12.5px}
@@ -1082,6 +1106,7 @@ const SS = (() => {
     store.set('screen', id);
     if (CFG.onScreen) CFG.onScreen(id, prev);
     fitTop();   // 고른 탭은 굵은 글자라 폭이 바뀜
+    if (prev !== id) { const mn = document.querySelector('main.app'); if (mn) mn.scrollTop = 0; }   // 휴대폰: 앞 탭에서 굴린 자리가 남지 않게
     if (CFG.onResize) requestAnimationFrame(CFG.onResize);
   }
   function tabBadge(id, text) {
@@ -1660,8 +1685,9 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
   return { make, history, coach, get active() { return active; } };
 })();
 
-/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.0 — 탐구 질문 (전역 Quest, §9) ═══════
+/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.1 — 탐구 질문 (전역 Quest, §9) ═══════
    shell_v3.js(SS) 다음에 넣는다. SS.init을 부른 뒤에 Quest.create를 부른다(store가 실험실 id를 알아야 한다).
+   v3.1: 힌트 글에 「<br><b>그래도 어렵다면</b>」이 있으면 그 뒤는 ‘한 단계 더 보기’를 눌러야 보인다(한 번에 다 보이면 단계로 좁혀지지 않음).
    정책: 힌트는 잠그지 않음 · min자 이상 쓰면 모범 답안 단추 활성 · 확인창 · 열면 처음 답안 readonly 잠금 + 다시 쓰기 칸.
    const quest = Quest.create({ mount, key:'q', min:20, lead, questions:[{id,title,q,hint,model}], minis:{[id]:{title,how,ar,make,controls,act,sync}}, onProgress, onReport });
    반환: { render(), step(dt), progress(), items(), data(), wipe(), figSvg(qid), questions, open(qid) } */
@@ -1681,6 +1707,11 @@ const Quest = (() => {
     const progress = () => Q.filter(q => len(answers[q.id]) >= MIN).length;
 
     /* ── 그리기 ── */
+    function hintHtml(q) {
+      const m = String(q.hint).split(/\s*<br>\s*(?=<b>그래도 어렵다면<\/b>)/);
+      if (m.length < 2) return `<p>${q.hint}</p>`;
+      return `<p>${m[0]}</p><button type="button" class="btn small hint-more" data-hint2="${q.id}" aria-controls="${P}hint2-${q.id}">한 단계 더 보기</button><p class="hint2" id="${P}hint2-${q.id}" tabindex="-1" hidden>${m.slice(1).join('<br>')}</p>`;
+    }
     function cardHtml(q, i) {
       const M = minis[q.id], id = q.id;
       return `<details class="qcard" id="${P}card-${id}" data-q="${id}" ${i === 0 ? 'open' : ''}>
@@ -1694,7 +1725,7 @@ const Quest = (() => {
           <textarea id="${P}ans-${id}" data-ans="${id}" rows="5" placeholder="관찰한 내용을 바탕으로 내 문장으로 설명해 보세요. (두세 문장이면 충분합니다)"></textarea>
           <div class="arow"><span class="cnt num" id="${P}cnt-${id}">0자</span><span class="lockline" id="${P}lk-${id}" hidden>🔒 처음 답안은 그대로 남겨 두었어요. 아래 다시 쓰기 칸에 새로 정리해 보세요.</span></div>
           <div class="abtns"><button class="btn small" data-hint="${id}" aria-expanded="false" aria-controls="${P}hint-${id}">💡 힌트 보기</button><button class="btn small" data-model="${id}" aria-controls="${P}model-${id}">📖 모범 답안 보기</button></div>
-          <div class="hintp" id="${P}hint-${id}" hidden><p>${q.hint}</p><small>힌트는 답안을 잠그지 않아요.</small></div>
+          <div class="hintp" id="${P}hint-${id}" hidden>${hintHtml(q)}<small>힌트는 답안을 잠그지 않아요.</small></div>
           <div class="modelp" id="${P}model-${id}" hidden><h4>모범 답안 · 이렇게 쓰면 좋아요</h4><p>${q.model}</p></div>
           <div class="revp" id="${P}revp-${id}" hidden><h4>✏️ 모범 답안을 보고 다시 쓰기</h4><p class="revnote">처음 쓴 답안은 그대로 남습니다. 모범 답안과 견주어 빠뜨린 내용을 채워 내 문장으로 다시 정리해 보세요.</p>
             <textarea id="${P}rv-${id}" data-rv="${id}" rows="4" placeholder="모범 답안에서 새로 알게 된 내용을 넣어 다시 써 보세요." aria-label="${i + 1}번 다시 쓴 답안"></textarea><span class="cnt num" id="${P}rcnt-${id}">0자</span></div>
@@ -1818,6 +1849,7 @@ const Quest = (() => {
         if (!p.hidden && !hints[d.hint]) { hints[d.hint] = true; store.set(SK.hints, hints); syncCard(d.hint); }
         return;
       }
+      if (d.hint2) { const p = $m(`#${P}hint2-${d.hint2}`); p.hidden = false; t.hidden = true; p.focus({ preventScroll: true }); return; }
       if (d.model) { askModel(d.model); return; }
       if (t.hasAttribute('data-mini-reset')) { const f = t.closest('.mini'); if (f) miniReset(f.dataset.q); return; }
       if (d.mini && t.tagName === 'BUTTON') { const f = t.closest('.mini'); if (f) miniAct(f.dataset.q, d.mini, d.v != null ? d.v : null, t); return; }
@@ -3720,7 +3752,7 @@ const SPOT_TEXT = {
   RA: '몸의 오른쪽 위에 있는 방이에요. 온몸을 돌고 온 혈액을 받아들여요.', RV: `몸의 오른쪽 아래에 있는 방이에요. ${LUNG}로 혈액을 내보내요.`,
   LA: `몸의 왼쪽 위에 있는 방이에요. ${LUNG}를 지나온 혈액을 받아들여요.`, LV: '몸의 왼쪽 아래에 있는 방이에요. 벽이 가장 두껍고 온몸으로 혈액을 내보내요.',
   PA: `심장에서 나가 ${LUNG}로 가는 혈관이에요.`, PV: `${LUNG}에서 나와 심장으로 들어오는 혈관이에요.`,
-  AO: '심장에서 나가 온몸으로 가는 가장 굵은 혈관이에요.', VC: '온몸에서 나와 심장으로 들어오는 혈관이에요.',
+  AO: '심장에서 나가 온몸으로 가는 가장 굵은 동맥이에요.', VC: '온몸에서 나와 심장으로 들어오는 혈관이에요.',
   LC: `${LUNG} 속에 그물처럼 퍼진 아주 가는 혈관이에요.`, BC: '온몸의 조직 세포 사이에 그물처럼 퍼진 아주 가는 혈관이에요.',
 };
 /* 02 몸속 모형 — 큰 혈관에서 갈라진 가지를 눌렀을 때: [이름을 붙인 뒤, 붙이기 전] */
@@ -3756,6 +3788,7 @@ const TEXT = {
     A: '심방 수축 · 심방이 오므라들어 남은 혈액을 심실로 밀어 넣었어요. 심방과 심실 사이의 판막은 열려 있어요.',
     V: '심실 수축 · 심방과 심실 사이의 판막이 닫히고 동맥 쪽 판막이 열려, 혈액이 폐동맥과 대동맥으로 나갔어요.',
     after: n => `이완 · 동맥 쪽 판막이 닫혀서 나간 혈액이 심실로 되돌아오지 못해요. 한 박자 완성 ${n}번.`,
+    next: ' 찾아보기를 모두 채웠어요. 이제 02에서 혈액이 도는 길을 따라가 보세요.',
     skip: '이완 · 동맥 쪽 판막이 닫혔어요. 이번에는 심방이 밀어 넣지 않아 심실이 덜 찬 채로 내보냈어요.',
     block: '심실이 수축한 동안에는 판막이 닫혀 있어 심방의 혈액이 내려가지 못해요.',
     both: { A: '두 심방은 함께 수축해요.', V: '두 심실은 함께 수축해요.' },
@@ -3778,7 +3811,7 @@ const TEXT = {
   loop: {
     name: '이름 카드를 끌어 알맞은 자리에 놓아 보세요. 카드를 누르고 자리를 눌러도 돼요.',
     named: '이름 10/10 · 모두 붙였어요. ‘한 바퀴’로 가서 적혈구를 끌어 보세요.',
-    oneway: '혈액은 한 방향으로만 흘러요.', lap: s => `한 바퀴 · ${NM(s)}에서 떠나 ${JO(NM(s), '으로', '로')} 돌아왔어요. 그동안 심장에 두 번 들어갔어요(오른쪽 한 번, 왼쪽 한 번).`,
+    oneway: '혈액은 한 방향으로만 흘러요.', offRoad: '적혈구는 혈관을 따라서만 움직여요. 굽은 길을 따라 천천히 끌거나 ‘다음 칸’을 눌러 보세요.', lap: s => `한 바퀴 · ${NM(s)}에서 떠나 ${JO(NM(s), '으로', '로')} 돌아왔어요. 그동안 심장에 두 번 들어갔어요(오른쪽 한 번, 왼쪽 한 번).`,
     script: '발표 대본의 빈칸 6곳을 골라 채워 보세요.', done: '발표 대본을 완성했어요. 저장해서 발표에 써 보세요.', wrong: '적혈구를 그 칸까지 끌어 보면 알 수 있어요.',
     lockRide: '이름 카드 10장을 먼저 붙여요.', lockScript: '적혈구를 끌어 한 바퀴를 먼저 돌아요.',
     only: { both: '두 순환을 함께 보여 줘요. 하나만 골라 볼 수 있어요.', P: '허파순환 · 심장에서 나와 허파를 지나 다시 심장으로 돌아오는 길', S: '온몸순환 · 심장에서 나와 온몸을 지나 다시 심장으로 돌아오는 길' },
@@ -3788,6 +3821,7 @@ const TEXT = {
   pulse: {
     first: '손목 안쪽, 엄지 쪽에 검지와 중지를 대고 맥박을 찾아요. ‘시작’을 누른 뒤 맥박이 느껴질 때마다 톡 두드려요.',
     run: '맥박이 느껴질 때마다 톡 두드려요.', none: '두드린 횟수가 없어요. 맥박을 찾은 뒤 다시 재 보세요.', stop: '재는 것을 멈췄어요. 다시 시작해 보세요.',
+    both: ' · 두 번 다 쟀어요. 막대를 견주어 보고 04 탐구 질문으로 가요.',
     check: '두드림이 빠졌거나 겹쳤을 수 있어요. 한 번 더 재 볼까요?', what: '맥박은 심장이 수축할 때마다 동맥에 전해지는 떨림이에요.',
   },
 };
@@ -3839,13 +3873,13 @@ const QUESTIONS = [
     hint: '<b>먼저</b> 두 모세혈관에서 적혈구를 끝까지 끌고, 들어갈 때와 나올 때 산소의 수를 견주어 보세요. 늘어난 곳과 줄어든 곳은 어디인가요?<br><b>그래도 어렵다면</b> 네 혈관의 이름표 밑에 적힌 ‘심장에서 나온 혈관’·‘심장으로 들어가는 혈관’을 보세요. 동맥 두 개와 정맥 두 개에 각각 무엇이 적혀 있나요?',
     model: `혈액 속 산소는 <mark>${LUNG}의 모세혈관에서 늘어나고 온몸의 모세혈관에서 줄어든다</mark>. 동맥과 정맥은 산소가 많고 적음이 아니라 <mark>심장에서 나가는 혈관인지 심장으로 들어오는 혈관인지</mark>로 나눈다. 폐동맥은 심장에서 나가 아직 ${LUNG}를 지나지 않았으므로 산소가 적은 혈액이, 폐정맥은 ${LUNG}를 지나 심장으로 들어오므로 산소가 많은 혈액이 흐른다.` },
   { id: 'q3', title: '적혈구가 돌아오는 길',
-    q: '온몸의 모세혈관에서 조직 세포에 산소를 내어 준 적혈구가 다시 산소를 싣고 온몸의 모세혈관으로 돌아오려면 어떤 길을 지나야 할까요? 지나는 9곳의 순서를 먼저 예측하고, 적혈구를 끌어 확인한 뒤 예측과 달랐던 곳과 심장을 두 번 지나는 까닭을 쓰세요.',
+    q: '온몸의 모세혈관에서 조직 세포에 산소를 내어 준 적혈구가 다시 산소를 싣고 온몸의 모세혈관으로 돌아오려면 어떤 길을 지나야 할까요? 지나는 9곳의 순서를 먼저 예측하고 적혈구를 끌어 확인하세요. 예측과 달랐던 곳을 적고, 한 바퀴에 심장을 두 번 지나는 까닭을 쓰세요.',
     hint: `<b>먼저</b> 정맥은 심장으로 들어가는 혈관이에요. 온몸의 모세혈관을 나온 혈액이 심장에서 처음 들어가는 곳은 심방일까요, 심실일까요?<br><b>그래도 어렵다면</b> 산소는 ${LUNG}에서만 실을 수 있어요. 「온몸 → 심장의 오른쪽 → ${LUNG} → 심장의 왼쪽 → 온몸」에 방과 혈관의 이름을 끼워 넣어 보세요.`,
-    model: `${Q3_REAL.map(NM).join(' → ')}을 지나 온몸의 모세혈관으로 돌아온다. 산소는 <mark>${LUNG}의 모세혈관에서만</mark> 실을 수 있으므로 먼저 심장의 오른쪽을 거쳐 ${LUNG}로 가고, 산소를 실은 뒤 다시 심장의 왼쪽을 거쳐 온몸으로 나간다. 그래서 한 바퀴 도는 동안 <mark>심장을 두 번</mark> 지난다.` },
+    model: `(예측과 달랐던 곳은 사람마다 다르다.) 실제로는 ${Q3_REAL.map(NM).join(' → ')}을 지나 온몸의 모세혈관으로 돌아온다. 산소는 <mark>${LUNG}의 모세혈관에서만</mark> 실을 수 있으므로 먼저 심장의 오른쪽을 거쳐 ${LUNG}로 가고, 산소를 실은 뒤 다시 심장의 왼쪽을 거쳐 온몸으로 나간다. 그래서 한 바퀴 도는 동안 <mark>심장을 두 번</mark> 지난다.` },
 ];
 const Q1_TEXT = {
-  on: r => `판막 있음 · ${r.n}번 수축 · 혈액이 대동맥 쪽으로만 나갔고 이완할 때 되돌아오지 않았어요. 온몸 쪽에 모인 혈액 점 ${r.out}개.`,
-  off: r => `판막 없음 · ${r.n}번 수축 · 수축할 때 혈액이 대동맥과 좌심방 양쪽으로 갈라졌고, 이완할 때 대동맥 쪽 혈액이 좌심실로 되돌아왔어요. 온몸 쪽에 모인 혈액 점 없음.`,
+  on: r => `판막 있음 · ${r.n}번 수축 · 온몸 쪽에 모인 혈액 점 ${r.out}개. 누를 때와 뗄 때 화살촉이 간 쪽을 견주어 보세요.`,
+  off: r => `판막 없음 · ${r.n}번 수축 · 온몸 쪽에 모인 혈액 점 0개. 누를 때와 뗄 때 화살촉이 간 쪽을 견주어 보세요.`,
 };
 const Q2_ENDS = { LC: ['PA', 'PV'], BC: ['AO', 'VC'] }, OUT_IN = { out: '심장에서 나온 혈관', in: '심장으로 들어가는 혈관' };
 const q2Text = side => { const [a, b] = Q2_ENDS[side], n0 = BodyFlow.gas(side, 0).blood.o2, n1 = BodyFlow.gas(side, 1).blood.o2, e = id => `${NM(id)}(${OUT_IN[BodyFlow.dir(id)]}) 쪽`; return `${NM(side)} · ${e(a)} 산소 ${n0}개 → ${e(b)} ${n1}개`; };
@@ -3863,7 +3897,7 @@ const WORKSHEET = {
 };
 
 /* ───────── 심장과 혈액의 순환(정식판) — 01 심장 · 02 순환 경로 · 03 내 맥박 · 04 탐구 질문 ───────── */
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 const APP_DATE = '2026-12-24';
 const { $, $$, icon, toast, announce, store, esc, REDUCED } = SS;
 const IC = {
@@ -3992,7 +4026,7 @@ const b1 = (() => {
     if (auto) { say(isW() ? (inside() ? T.wAutoCut : cutV > 0 ? T.wAutoPart : T.wAuto) : T.auto); return; }
     if (isW() && !inside()) { say(d.V ? T.wV : d.A ? T.wA : cutV === 0 ? T.wFirst : H.face !== 'front' ? T.wBack : T.wPart); return; }   // 판막이 안 보일 때(통째 · 덜 자름 · 옆이나 뒤에서 봄)는 속 이야기를 하지 않는다
     if (isW() && !d.A && !d.V && !told.cut && (after === 'first' || after === 'rest')) { told.cut = true; say(T.wCut); return; }   // 속이 처음 드러났을 때 한 번: 무엇을 찾을지
-    let t = d.V ? (blocked ? T.block : T.V) : d.A ? T.A : after === 'beat' ? T.after(S.heart.beats) : T[after] || T.rest;
+    let t = d.V ? (blocked ? T.block : T.V) : d.A ? T.A : after === 'beat' ? T.after(S.heart.beats) + (S.heart.found.every(Boolean) ? T.next : '') : T[after] || T.rest;
     if (k && !blocked && !told[k]) { told[k] = true; t += ' ' + T.both[k]; }
     say(t);
   }
@@ -4001,7 +4035,7 @@ const b1 = (() => {
     setH($('#hFinds'), (isW() ? TEXT.findsW : TEXT.finds).map((t, i) => `<li class="${f[i] ? 'on' : ''}"><i>${f[i] ? icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}</i><span>${t}</span></li>`).join(''));
   }
   const ROOMS = ['RA', 'LA', 'RV', 'LV'], hits = {};
-  ROOMS.forEach(id => { hits[id] = st1.hit(`${NM(id)} — 누르는 동안 수축`, 'room'); hits[id].el.dataset.room = id; hold.bind(hits[id].el, id[1] === 'A' ? 'A' : 'V'); });
+  ROOMS.forEach(id => { hits[id] = st1.hit(`${NM(id)} — 누르는 동안 수축`, 'room'); hits[id].el.dataset.room = id; hits[id].el.addEventListener('pointerdown', () => { if (bt) { hold.off(bt.k, 'b'); bt = null; } }); hold.bind(hits[id].el, id[1] === 'A' ? 'A' : 'V'); });
   /* 방 누름 자리: 심방은 판막 선 위, 심실은 아래. 3D에서는 시점을 돌릴 때마다 다시 놓는다 */
   const putHits = () => !isW() && ROOMS.forEach(id => { const [x, y, w, h] = H.box(id), a = id[1] === 'A', by = H.at(0.45, 0.5567)[1]; hits[id].put(x, by, w, Math.abs(by - (a ? y - h / 2 : y + h / 2)), a ? -1 : 1); });
   function place(t) {
@@ -4055,11 +4089,11 @@ const b1 = (() => {
   $('#hPlay').onclick = () => setAuto(auto ? '' : 'slow');
   const toggle = k => { S.heart.view[k] = !S.heart.view[k]; save(); views(); };
   $$('[data-view]').forEach(b => { b.onclick = () => toggle(b.dataset.view); });
-  /* 박자 띠 = 두 번째 입구: 정한 시간만큼 눌렀다 뗀다 */
+  /* 박자 띠 = 두 번째 입구: 다음 단추를 누를 때까지 그 단계에 머문다(그림과 글을 읽을 수 있게) */
   function beat(q) {
     if (lock()) return; if (bt) { hold.off(bt.k, 'b'); bt = null; }
     if (q === 'r') { hold.all(); if (!m.state.A && !m.state.V) sayNow(); return; }
-    const k = q === 'a' ? 'A' : 'V'; hold.on(k, 'b'); bt = { k, t: k === 'A' ? 0.5 : 0.7 };
+    const k = q === 'a' ? 'A' : 'V'; hold.on(k, 'b'); bt = { k };
   }
   $$('[data-beat]').forEach(b => { b.onclick = () => beat(b.dataset.beat); });
   $('#hReset').innerHTML = `${icon('reset')}<span>쉬는 상태로</span>`;
@@ -4076,7 +4110,6 @@ const b1 = (() => {
   }
   $$('[data-auto]').forEach(b => { b.onclick = () => setAuto(b.dataset.auto); });
   function step(dt) {
-    if (bt && (bt.t -= dt) <= 0) { const k = bt.k; bt = null; hold.off(k, 'b'); }
     if (auto) {   // 밀린 박자를 몰아서 치지 않는다: dt는 껍데기가 0.05초로 자른다
       const q = Pulse.beat(rate(auto)); ph = (ph + dt) % q.T; const w = ph < q.a ? 'A' : ph < q.a + q.v ? 'V' : ''; const s = m.state;
       if (s.A && w !== 'A') freeRoom('A'); if (s.V && w !== 'V') freeRoom('V'); if (w === 'A' && !s.A) pressRoom('A'); if (w === 'V' && !s.V) pressRoom('V');
@@ -4133,12 +4166,18 @@ const b2 = (() => {
   const trayUi = () => $$('#tray .card').forEach(c => { const id = c.dataset.card, u = !!m.state.placed[id]; c.classList.toggle('used', u); c.setAttribute('aria-disabled', String(u || view3)); press(c, sel === id); });
 
   /* 적혈구 끌기 */
-  const hR = st2.hit('적혈구 — 길을 따라 끌기', 'grab', 48), go = v => { tT = Math.max(tT, v); };
+  let t0 = 0; const hR = st2.hit('적혈구 — 길을 따라 끌기', 'grab', 48), go = v => { tT = Math.max(tT, v); };
   const dr = holdable(Drag.make(hR.el, {
     label: '적혈구', svg: st2.svg, needTarget: false, follow: false,
-    onStart: () => { auto = false; if (m.t >= 10) restart(); tT = m.t; },
+    onStart: () => { auto = false; if (m.t >= 10) restart(); tT = t0 = m.t; },
     onMove: i => { const p = L.project(m.tour, m.t, i.x, i.y); if (p.behind && !warned && Math.hypot(i.dx, i.dy) > 24) { warned = true; toast(TEXT.loop.oneway); announce(TEXT.loop.oneway); } tT = Math.max(m.t, p.t); },
-    onDrop: () => { tT = m.t; return true; }, onCancel: () => { tT = m.t; }, onRevert: () => { tT = m.t; },
+    /* 다음 칸 이름표에 곧장 놓으면 그 칸으로 보내 주고, 길에서 벗어나 거의 못 갔으면 까닭을 알려 준다 */
+    onDrop: i => {
+      tT = m.t; const nx = m.t < 10 && !view3 ? hits[m.tour[Math.floor(m.t + 1e-9) + 1]] : null, q = nx ? nx.q : null, u = 22 / st2.ppu;
+      if (q && q[2] && Math.abs(i.x - q[0]) <= Math.max(q[2] / 2, u) && Math.abs(i.y - q[1]) <= Math.max(q[3] / 2, u) + 4) nextNode();
+      else if (m.t - t0 < 0.3 && Math.hypot(i.dx, i.dy) * st2.ppu > 48 && !L.project(m.tour, m.t, i.x, i.y).behind) { toast(TEXT.loop.offRoad); announce(TEXT.loop.offRoad); }
+      return true;
+    }, onCancel: () => { tT = m.t; }, onRevert: () => { tT = m.t; },
     onNudge: i => { if (i.dx + i.dy <= 0) { say(TEXT.loop.oneway); return false; } nextNode(); }, onTap: i => { if (i.kind === 'key') nextNode(); }, describe: () => '',
   }));
   function restart() { m.restart(); tT = 0; lapDone = false; shown = ''; lens.LC.set(0); lens.BC.set(0); rideUi(); }
@@ -4180,11 +4219,11 @@ const b2 = (() => {
     return (st === 'name' ? (!plain && msg) || (m.named ? T.named : m.count() ? `이름 ${m.count()}/10 · ${T.name}` : T.name) : st === 'ride' ? (m.t >= 10 ? T.lap(m.state.start) : `${m.t === 0 ? '출발 — ' : ''}${nodeText(m.node)}`) : m.scriptOk() ? T.done : T.script);
   }
   function sayNow() { say(sayText(false)); }
-  const badge = () => SS.tabBadge('loop', m.state.laps ? `한 바퀴 ${m.state.laps}` : m.count() ? `${m.count()}/10` : '');
+  const badge = () => SS.tabBadge('loop', m.state.laps ? `한 바퀴 ${m.state.laps}` : m.count() ? `이름 ${m.count()}/10` : '');
   function stepsUi() { const o = m.open, d = { name: m.named, ride: m.state.laps > 0, script: m.scriptOk() }; $$('#lSteps button').forEach(b => { const k = b.dataset.stage; b.setAttribute('aria-disabled', String(!o[k])); press(b, k === S.loop.stage); b.classList.toggle('done', d[k]); }); }
   function setStage(k) {
     if (!m.open[k]) { const t = k === 'ride' ? TEXT.loop.lockRide : !m.named ? TEXT.loop.lockRide : TEXT.loop.lockScript; toast(t); announce(t); return; }
-    noteOff(); S.loop.stage = k; sel = null; msg = ''; auto = false; tT = m.t; save(); sync(); if (!wide()) $('#main').scrollTo({ top: 0, behavior: 'instant' }); layout(); if (k === 'ride') later(coach);
+    noteOff(); S.loop.stage = k; sel = null; msg = ''; auto = false; tT = m.t; save(); sync(); if (!wide()) $('#main').scrollTo({ top: 0, behavior: 'instant' }); layout(); if (!wide() && k === 'script') later(() => { const a = $('#lSteps').getBoundingClientRect(), b = $('#main').getBoundingClientRect(); $('#main').scrollBy({ top: a.top - b.top - 8, behavior: 'instant' }); }); if (k === 'ride') later(coach);
   }
   $$('#lSteps button').forEach(b => { b.onclick = () => setStage(b.dataset.stage); });
   $('#lStart').innerHTML = LoopModel.STARTS.map(k => `<option value="${k}">${NM(k)}</option>`).join('');
@@ -4283,9 +4322,9 @@ const b3 = (() => {
   function start() { if (performance.now() < lock) return; run = { t0: performance.now(), taps: [] }; P.strip(S.pulse.sec, []); msg = TEXT.pulse.run; ui(); }
   function tap() { if (!run) return; const t = (performance.now() - run.t0) / 1000; if (t > S.pulse.sec) return; run.taps.push(t); P.dot(t); P.tap(); ui(); }
   function finish() {
-    const n = run.taps.length, sec = S.pulse.sec; run = null; lock = performance.now() + 900; P.time(null);
-    if (!n) msg = TEXT.pulse.none; else { const b = Pulse.bpm(n, sec); S.pulse[S.pulse.when] = { n, sec, bpm: b }; msg = `${WH[S.pulse.when]} · ${calc(S.pulse[S.pulse.when])}${Pulse.check(b) ? ` — ${TEXT.pulse.check}` : ''}`; save(); }
-    ui(); results(); setTimeout(ui, 920);
+    const n = run.taps.length, sec = S.pulse.sec; run = null; lock = performance.now() + 2500;   /* 박자대로 더 두드린 손이 새로 재기를 시작해 값을 덮지 않게 */ P.time(null);
+    if (!n) msg = TEXT.pulse.none; else { const b = Pulse.bpm(n, sec); S.pulse[S.pulse.when] = { n, sec, bpm: b }; msg = `${WH[S.pulse.when]} · ${calc(S.pulse[S.pulse.when])}${Pulse.check(b) ? ` — ${TEXT.pulse.check}` : S.pulse.rest && S.pulse.active ? TEXT.pulse.both : ''}`; save(); }
+    ui(); results(); setTimeout(ui, 2520);
   }
   function halt() { if (!run) return; run = null; P.time(null); P.strip(S.pulse.sec, []); msg = TEXT.pulse.stop; ui(); }
   function ui() {
@@ -4330,7 +4369,7 @@ function layout() {
   document.body.classList.toggle('one', !w);
   const pw = innerWidth < 1100 ? 300 : innerWidth < 1330 ? 320 : 344; document.documentElement.style.setProperty('--pw', pw + 'px');
   const go = (st, vw, vh, maxW, maxH) => st.size(vw, vh, Math.floor(Math.min(maxW, maxH * vw / vh) * 10) / 10), w2 = $('#stLoop').parentElement;
-  w2.classList.toggle('hasbox', !w); document.body.classList.toggle('tight', w && innerHeight < 520);
+  dockRide(); w2.classList.toggle('hasbox', !w); document.body.classList.toggle('tight', w && innerHeight < 520);
   if (w) {
     const sw = W - pw - 16, sh = H - 16, k = sw >= 860 ? 'wide' : 'mid';
     go(st1, 1000, 620, sw, sh); go(st3, 1000, 620, sw, sh); if (k === 'wide') go(st2, 1000, 620, sw, sh); else go(st2, 760, 600, sw, sh);
@@ -4340,6 +4379,12 @@ function layout() {
     if (t) { go(st1, 390, (W < 370 ? 470 : 454) + (b1.wantWhole() ? Math.ceil(76 * 390 / (W - 16)) : 0), W - 16, 1e5); go(st3, 390, 362, W - 8, 1e5); } else { go(st1, 1000, 620, W - 16, cap); go(st3, 1000, 620, W - 16, cap); }
     go(st2, 400, 586, W - 16, Math.max(t ? 362 : 380, hL - (t ? 78 : 56))); /* 패널 맨 위의 「한 순환만 보기」 줄만큼 장면을 줄인다 */ b1.place(t); b3.place(t ? 'tall' : 'wide'); b2.place('tall');
   }
+}
+/* 한 줄 배치의 한 바퀴 단계: 단추 줄과 문장을 그림 바로 아래에 둔다. 그 밖에는 원래 자리(패널) */
+function dockRide() {
+  const up = document.body.classList.contains('one') && S.loop.stage === 'ride', r = $('#rideBox'), s = $('#lSay'), p = $('#loopPanel');
+  if (up === (r.parentElement !== p)) return;
+  if (up) $('#stLoop').after(r, s); else $('#nameRow').before(r, s);
 }
 let bubble = null;
 /* 첫 말풍선 자리: 단계 줄과 카드를 가리지 않게 — 옆 패널이면 되돌리기 줄 아래, 한 줄 배치면 단계 줄 위 왼쪽 */
